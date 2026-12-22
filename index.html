@@ -15614,12 +15614,7 @@ function c3Gyro(q, ts) {
   if (ts - C3.candT < 120) return;
   const d = ROT_NAMES[m3key(m3mul(C, m3T(C3.O || M3I)))] || [];
   C3.O = C; C3.cand = null;
-  if (st === "running" && SM.rec && SM.rec.v) SM.rec.v.push(...d);
-}
-function c3Name(m) {                 // a turn of the cube's own face → the face that is in that place now
-  if (!C3.gyro || !C3.O) return m;
-  const n = m3vec(C3.O, FNORM[mvFace(m)]), f = FNORM.findIndex(v => v[0] === Math.round(n[0]) && v[1] === Math.round(n[1]) && v[2] === Math.round(n[2]));
-  return f < 0 ? m : "URFDLB"[f] + m.slice(1);
+  if (st === "running" && SM.rec && SM.rec.v) d.forEach(x => { SM.rec.v.push(x); SM.rec.vc.push(0); });
 }
 const isRot = m => /^[xyz]/.test(m);
 function htmV(tokens) {              // like htm(), for a list that also holds cube rotations
@@ -15658,7 +15653,9 @@ function smMove(m, ts, nf) {
   if (st === "running" && SM.rec) { smRecord(m, ts); return; }
   if (st === "insp" || (SM.armed && st === "idle")) {          // first turn after scrambling: go
     SM.armed = false; if (st !== "insp") holdFrom = "idle";
-    start(); t0 = ts; SM.rec = { m: [], t: [], cross: {}, ph: [null, null, null, null], face: -1, v: C3.gyro ? (ROT_NAMES[m3key(C3.O || M3I)] || []).slice() : null };
+    if (!C3.gyro) C3.O = M3I.slice();   // without a gyroscope only slice moves change which center faces where
+    const lead = C3.gyro ? (ROT_NAMES[m3key(C3.O || M3I)] || []).slice() : [];
+    start(); t0 = ts; SM.rec = { m: [], t: [], cross: {}, ph: [null, null, null, null], face: -1, v: lead, vc: lead.map(() => 0), carry: 0, grp: null };
     smRecord(m, ts); return;
   }
   if (st !== "idle") return;
@@ -15676,11 +15673,46 @@ function smMove(m, ts, nf) {
 }
 function smRecord(m, ts) {
   const R = SM.rec, k = R.m.length, f = SM.f;
-  R.m.push(m); R.t.push(Math.max(0, Math.round(ts - t0))); if (R.v) R.v.push(c3Name(m));
+  R.m.push(m); R.t.push(Math.max(0, Math.round(ts - t0))); smGroup(m, ts);
   for (let face = 0; face < 6; face++) if (R.cross[face] == null && crossDone(f, face)) R.cross[face] = k;
   if (R.ph[1] == null) for (let face = 0; face < 6; face++) if (R.cross[face] != null && f2lDone(f, face)) { R.face = face; R.ph[0] = R.cross[face]; R.ph[1] = k; break; }
   if (R.ph[1] != null && R.ph[2] == null && ollDone(f, R.face)) R.ph[2] = k;
   if (f === SOLVED_F) { if (R.ph[1] != null) { if (R.ph[2] == null) R.ph[2] = k; R.ph[3] = k; } stopSmart(ts); }
+}
+/* Slice moves. The cube reports turns relative to its centers, so M arrives as R and L' (the centers turned with the
+   slice). Turns on one axis that come within 200 ms are grouped; if both outer layers went the same way it was a slice:
+   M, E or S, counted as one move, and the centers' new direction is kept for naming the turns that follow. */
+function smGroup(m, ts) {
+  const R = SM.rec, f = mvFace(m);
+  if (R.grp && (f % 3 !== R.grp.ax || ts - R.grp.last > 200)) smFlush();
+  if (!R.grp) R.grp = { ax: f % 3, a: [0, 0, 0, 0, 0, 0], c: [0, 0, 0, 0, 0, 0], order: [], n: 0, last: ts, O0: (C3.O || M3I).slice(), at: R.v.length };
+  const g = R.grp; g.a[f] = (g.a[f] + mvAmt(m)) % 4; g.c[f]++; g.n++; g.last = ts; if (!g.order.includes(f)) g.order.push(f);
+  clearTimeout(R.grpT); R.grpT = setTimeout(() => { if (SM.rec === R) smFlush(); }, 220);
+}
+function smViewFace(f, O) {          // the cube's own face f → the face it is on for the solver
+  const n = m3vec(O, FNORM[f]);
+  return FNORM.findIndex(v => v[0] === Math.round(n[0]) && v[1] === Math.round(n[1]) && v[2] === Math.round(n[2]));
+}
+function smFlush() {
+  const R = SM.rec, g = R && R.grp; if (!g) return;
+  R.grp = null; clearTimeout(R.grpT);
+  const p = g.ax, q = p + 3, a = g.a[p], b = g.a[q], sfx = k => ["", "", "2", "'"][k], O0 = g.O0, toks = [];
+  // the tokens go where the group started: a rotation the gyroscope logged meanwhile comes after them
+  const put = () => { R.v.splice(g.at, 0, ...toks.map(x => x[0])); R.vc.splice(g.at, 0, ...toks.map(x => x[1])); };
+  if (a && (a + b) % 4 === 0) {
+    const vp = smViewFace(p, O0), ax = vp % 3, follow = [3, 4, 2][ax];       // E follows D, M follows L, S follows F
+    const amt = follow === vp ? a : b, k = (4 - amt) % 4, O1 = m3mul(m3rot(FNORM[follow], -Math.PI / 2 * k), O0);
+    // with a gyroscope: if the centers clearly stayed put, it was R and L' after all
+    const M = C3.gyro ? c3Rel() : null, cosTo = A => (A.reduce((s, v, i) => s + v * M[i], 0) - 1) / 2;
+    if (!M || !(cosTo(O0) > 0.9 && cosTo(O1) < 0.42)) {
+      // the gyroscope may already have logged the centers turning as a cube rotation: that was this slice
+      if (m3key(C3.O || M3I) === m3key(O1) && R.v.length > g.at) { R.v.splice(g.at); R.vc.splice(g.at); }
+      else if (m3key(C3.O || M3I) !== m3key(O0)) { toks.push(["EMS"[ax] + sfx(k), g.n + R.carry]); R.carry = 0; put(); return; }
+      C3.O = O1; toks.push(["EMS"[ax] + sfx(k), g.n + R.carry]); R.carry = 0; put(); return;
+    }
+  }
+  g.order.forEach(f => { if (g.a[f]) { toks.push(["URFDLB"[smViewFace(f, O0)] + sfx(g.a[f]), g.c[f] + R.carry]); R.carry = 0; } else R.carry += g.c[f]; });
+  if (toks.length) put(); else if (R.vc.length) { R.vc[R.vc.length - 1] += R.carry; R.carry = 0; }
 }
 function stopSmart(ts) {
   const tm = Math.round(ts - t0); cancelAnimationFrame(raf);
@@ -15688,29 +15720,37 @@ function stopSmart(ts) {
   smAttach(x); addSolve(x); setState("idle"); advanceScramble();
 }
 function smAttach(x) {              // moves, their times (delta-coded) and the move index where each CFOP phase ended
+  smFlush();
   const R = SM.rec; SM.rec = null; if (!R || !R.m.length) return;
+  if (R.carry && R.vc.length) { R.vc[R.vc.length - 1] += R.carry; R.carry = 0; }
   let last = 0; const d = R.t.map(v => { const q = Math.max(0, v - last); last = v; return q.toString(36); });
   x.sm = { m: R.m.join(" "), t: d.join(","), ph: R.ph, cf: R.face };
-  if (R.v) x.sm.v = R.v.join(" ");      // with the cube rotations the gyroscope saw, turns named as the solver saw them
+  // as the solver saw them: slice moves, cube rotations (gyroscope) and, per token, how many reported turns it covers
+  if (R.v) { x.sm.v = R.v.join(" "); x.sm.vc = R.vc.map(c => Math.min(35, c).toString(36)).join(""); }
 }
 function smTimes(sm) { let a = 0; return sm.t.split(",").map(v => (a += parseInt(v, 36) || 0)); }
 function smSummary(x) {             // what a recorded solve shows: face turns, TPS and the four phases
   const sm = x.sm, mv = sm.m.split(" "), T = smTimes(sm), n = htm(mv).length, ph = sm.ph || [];
   const names = [t("smCross"), "F2L", "OLL", "PLL"], rows = [];
-  let vt = sm.v ? sm.v.split(" ") : null; const vi = [];
-  if (vt) { vt.forEach((m, j) => { if (!isRot(m)) vi.push(j); }); if (vi.length !== mv.length) vt = null; }
+  let vt = sm.v ? sm.v.split(" ") : null; const vi = [];   // vi[j]: the token that holds reported turn j
+  if (vt) {
+    const vc = sm.vc ? Array.from(sm.vc, ch => parseInt(ch, 36)) : vt.map(m => isRot(m) ? 0 : 1);
+    vt.forEach((m, j) => { for (let c = 0; c < (vc[j] || 0); c++) vi.push(j); });
+    if (vi.length !== mv.length || vc.length !== vt.length) vt = null;
+  }
   const turns = seg => seg.filter(m => !isRot(m)).length;
   if (ph[0] != null) {
     let prevI = -1, prevT = 0;
     for (let i = 0; i < 4; i++) {
       const end = i === 3 ? mv.length - 1 : ph[i]; if (end == null) break;
-      const seg = vt ? htmV(vt.slice(prevI < 0 ? 0 : vi[prevI] + 1, i === 3 ? vt.length : vi[end] + 1)) : htm(mv.slice(prevI + 1, end + 1));
+      const seg = vt ? (prevI >= 0 && vi[prevI] === vi[end] && i < 3 ? [] : htmV(vt.slice(prevI < 0 ? 0 : vi[prevI] + 1, i === 3 ? vt.length : vi[end] + 1))) : htm(mv.slice(prevI + 1, end + 1));
       const tEnd = i === 3 ? x.t : T[end], dur = Math.max(0, tEnd - prevT);
       rows.push({ name: names[i], t: dur, n: turns(seg), moves: seg.join(" ") });
       prevI = end; prevT = tEnd;
     }
   }
-  return { n, tps: x.t > 0 ? n / (x.t / 1000) : 0, rows, all: (vt ? htmV(vt) : htm(mv)).join(" ") };
+  const all = vt ? htmV(vt) : htm(mv), nn = vt ? turns(all) : n;          // slice moves count as one
+  return { n: nn, tps: x.t > 0 ? nn / (x.t / 1000) : 0, rows, all: all.join(" ") };
 }
 function renderSmartInfo() {
   const list = evSolves(), l = list[list.length - 1], el = $("smartInfo");
