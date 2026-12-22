@@ -85,6 +85,14 @@ header .more-btn{display:none}
 .sm-dot.busy{background:var(--accent)}
 .btn.sm-b{min-height:0;padding:4px 10px;font-size:13px}
 .sm-log{max-height:55vh;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all;user-select:text;-webkit-user-select:text}
+.net[hidden]{display:none!important}
+.c3{flex:1;min-height:150px;position:relative;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#prevPanel .c3{min-height:0}
+#prevPanel.live3d [data-i18n="stateAfter"],#prevPanel:not(.live3d) .c3-h{display:none}
+.c3-view{position:absolute;inset:0;perspective:calc(var(--s,30px) * 10)}
+.c3-cube,.c3-cb{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.c3-f{position:absolute;width:var(--s,30px);height:var(--s,30px);left:calc(var(--s,30px) / -2);top:calc(var(--s,30px) / -2);background:#111;border-radius:10%}
+.c3-f i{position:absolute;inset:6%;border-radius:14%;display:none}
 .sm-all{background:none;border:0;padding:2px 4px;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer}
 .sm-msg{font-size:15px;color:var(--ink);text-align:center}
 .sm-msg b{font-family:var(--f-num);font-size:24px;font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
@@ -550,8 +558,9 @@ body.solving .fade{opacity:0;pointer-events:none}
       <div class="stat-foot" id="statFoot"></div>
     </section>
     <section class="panel" id="prevPanel" data-i18n-aria="stateAfter">
-      <h2><span data-i18n="stateAfter">State after scramble</span> <span id="netNote"></span></h2>
+      <h2><span data-i18n="stateAfter">State after scramble</span><span class="c3-h" data-i18n="smLive">Your cube</span> <span id="netNote"></span></h2>
       <div class="net" id="net"></div>
+      <div class="c3" id="cube3d" hidden></div>
     </section>
     <section class="panel" id="chartPanel" data-i18n-aria="progress">
       <div class="ph-head"><h2><span data-i18n="progress">Progress</span></h2><div class="seg mini-seg" role="group" data-view="chart" data-i18n-aria="statPeriod"><button type="button" data-v="all" data-i18n="allTime">All-time</button><button type="button" data-v="sess" data-i18n="session">Session</button></div></div>
@@ -14711,7 +14720,7 @@ en: {
   optInsp: "WCA inspection", optInspSub: "15 s; +2 after 15 s, DNF after 17 s. Off for BLD events",
   optHold: "Hold time", optHoldSub: "How long to hold before the timer turns green",
   optHide: "Hide time while solving", optHideSub: "Shows only “solving” until you stop",
-  optIdle: "Time to end session automatically", optIdleSub: "0 = never (default: 5 min)", idleDefault: "Default: 5 min", minUnit: "min", optSize: "Interface size", sizeS: "Small", sizeM: "Medium", sizeL: "Large", visBar: "Show on screen", showScr: "Scramble", showPrev: "Scramble preview", showStats: "Statistics", showChart: "Progress chart", showList: "Times list", showHint: "Hints", optHint: "Show hints", secTimer: "Timer", secUI: "UI", secData: "Data", layoutT: "Panel positions", posL: "Left", posR: "Right", posB: "Bottom", moveUp: "Move up", moveDown: "Move down", resetLayout: "Reset layout", layHelp: "Drag the tools to a spot (or tap one, then tap a spot). The middle is the timer.", scrSize: "Scramble size", scrNormal: "Normal", scrSmall: "Small", prevScr: "Previous scramble", copy: "Copy", copied: "Copied", solveN: "Solve {n}", solvesRange: "Solves {a}–{b}", optVoice: "Inspection voice", optVoiceSub: "Says “8 seconds” and “12 seconds”", insp8: "8 seconds", insp12: "12 seconds", optAvg: "Average below timer", avgOff: "Off", avgCustom: "Custom…", tabSessions: "Sessions", sessEmpty: "No sessions yet. A session starts when you press Start or begin a solve.", ongoing: "In progress", backSessions: "All sessions", nSolves: {"one": "{n} solve", "other": "{n} solves"}, distribution: "Distribution", binSize: "{s} s per bar", voiceF: "Female", voiceM: "Male", tabComp: "Competition", compTitle: "Competition simulator", compFormat: "Format", compWait: "Wait before being called", compWaitSub: "Random, between these values", compCall: "Time to start inspection after the call", compCallSub: "Not starting in time gives a DNF", compLimit: "Time limit per solve", compLimitSub: "0 = no limit", compBg: "Background sound", bgOff: "Off", bgCalm: "Calm", bgLively: "Lively", compVol: "Volume", compPreview: "Listen", compStop: "Stop", compStart: "Start simulation", compPreparing: "Preparing scrambles…", compAttempt: "Attempt {n} of {total}", cubeCovered: "Cube covered", compWaiting: "Waiting to be called…", compWaitingSub: "Stay ready. You’ll hear a signal.", compCalled: "Your turn! Start the inspection", compCalledSub: "Press space to uncover the cube", compCalledTouch: "Tap to uncover the cube", compCallLeft: "{s} s to start", compTypeInsp: "Inspection · press space to stop it and solve", compTypeTime: "Type the time from your timer and press Enter", compNoShow: "Inspection not started in time: DNF", compOverLimit: "Over the time limit: DNF", compNext: "Next attempt", compSeeResults: "See results", compResult: "Result", compBest: "Best single", compNew: "New simulation", compHistory: "Past simulations", compLeaveT: "End the simulation?", compLeaveMsg: "The attempts so far will be discarded.", compEnd: "End", moreCtl: "More controls", tabStats: "Stats", cancelInsp: "Cancel inspection", delNT: "Delete the last solves", delN: {"one": "Delete {n} solve", "other": "Delete {n} solves"}, nDeleted: {"one": "{n} solve deleted", "other": "{n} solves deleted"}, swNewScr: "New scramble", lastSolve: "Last solve", vsPrev: "vs previous", smAll: "Not listed? Show all devices", smLog: "Log", bkT: "Backup", bkSub: "Every solve, session and simulation, to take to another device", bkExport: "Export", bkImport: "Import", bkSaved: "Backup file saved", bkDone: "Backup imported: {n} new solves", bkBad: "This file is not a Cubo Timer backup", smart: "Smart cube", modeSmart: "Smart cube", smConnect: "Connect cube", smDisconnect: "Disconnect", smConnecting: "Connecting…", smOff: "No cube connected", smNoBt: "This browser has no Bluetooth for websites. Use Chrome or Edge on a computer.", smBlocked: "Bluetooth is blocked on this page. Open the timer file on your computer in Chrome or Edge.", smOnly333: "The smart cube works with 3x3 and 3x3 one-handed.", smDo: "Next:", smUndo: "Undo:", smScrambled: "Scrambled! The timer starts on your first turn.", smInspGo: "Inspect — the timer starts on your first turn.", smRoute: "From the current state:", smSyncing: "Reading the cube…", smMacT: "Cube MAC address", smMacMsg: "Chrome didn't report the cube's address. Type it (e.g. AB:12:34:CD:56:EF) — the cube's app may show it — or turn on chrome://flags/#enable-experimental-web-platform-features so it's found automatically.", smMacBad: "Invalid MAC address", smMoves: "moves", smCross: "Cross", smPhase: "Phase", smOpenAlg: "Open the reconstruction in alg.cubing.net", smSolved: "Cube is solved", smSolvedTip: "Use it if the drawing doesn't match the cube: tells the cube it is solved now", smConnErr: "Could not connect: {msg}", smLost: "Smart cube disconnected", decTitle: "Decimal places (2 or 3)", save: "Save", edit: "Edit", editT: "Edit attempt {n}", compSessT: "Competition simulation", compAgain: "Next average", compFinish: "End simulation", compAverages: "Averages", compUsed: "Settings used", compOngoingT: "Simulation in progress", compAbortT: "Discard this average?", compAbortMsg: "Its attempts will be lost. The simulation continues.", compDiscard: "Discard", compSaved: "Simulation saved", onW: "On", compBestAvg: "Best average",
+  optIdle: "Time to end session automatically", optIdleSub: "0 = never (default: 5 min)", idleDefault: "Default: 5 min", minUnit: "min", optSize: "Interface size", sizeS: "Small", sizeM: "Medium", sizeL: "Large", visBar: "Show on screen", showScr: "Scramble", showPrev: "Scramble preview", showStats: "Statistics", showChart: "Progress chart", showList: "Times list", showHint: "Hints", optHint: "Show hints", secTimer: "Timer", secUI: "UI", secData: "Data", layoutT: "Panel positions", posL: "Left", posR: "Right", posB: "Bottom", moveUp: "Move up", moveDown: "Move down", resetLayout: "Reset layout", layHelp: "Drag the tools to a spot (or tap one, then tap a spot). The middle is the timer.", scrSize: "Scramble size", scrNormal: "Normal", scrSmall: "Small", prevScr: "Previous scramble", copy: "Copy", copied: "Copied", solveN: "Solve {n}", solvesRange: "Solves {a}–{b}", optVoice: "Inspection voice", optVoiceSub: "Says “8 seconds” and “12 seconds”", insp8: "8 seconds", insp12: "12 seconds", optAvg: "Average below timer", avgOff: "Off", avgCustom: "Custom…", tabSessions: "Sessions", sessEmpty: "No sessions yet. A session starts when you press Start or begin a solve.", ongoing: "In progress", backSessions: "All sessions", nSolves: {"one": "{n} solve", "other": "{n} solves"}, distribution: "Distribution", binSize: "{s} s per bar", voiceF: "Female", voiceM: "Male", tabComp: "Competition", compTitle: "Competition simulator", compFormat: "Format", compWait: "Wait before being called", compWaitSub: "Random, between these values", compCall: "Time to start inspection after the call", compCallSub: "Not starting in time gives a DNF", compLimit: "Time limit per solve", compLimitSub: "0 = no limit", compBg: "Background sound", bgOff: "Off", bgCalm: "Calm", bgLively: "Lively", compVol: "Volume", compPreview: "Listen", compStop: "Stop", compStart: "Start simulation", compPreparing: "Preparing scrambles…", compAttempt: "Attempt {n} of {total}", cubeCovered: "Cube covered", compWaiting: "Waiting to be called…", compWaitingSub: "Stay ready. You’ll hear a signal.", compCalled: "Your turn! Start the inspection", compCalledSub: "Press space to uncover the cube", compCalledTouch: "Tap to uncover the cube", compCallLeft: "{s} s to start", compTypeInsp: "Inspection · press space to stop it and solve", compTypeTime: "Type the time from your timer and press Enter", compNoShow: "Inspection not started in time: DNF", compOverLimit: "Over the time limit: DNF", compNext: "Next attempt", compSeeResults: "See results", compResult: "Result", compBest: "Best single", compNew: "New simulation", compHistory: "Past simulations", compLeaveT: "End the simulation?", compLeaveMsg: "The attempts so far will be discarded.", compEnd: "End", moreCtl: "More controls", tabStats: "Stats", cancelInsp: "Cancel inspection", delNT: "Delete the last solves", delN: {"one": "Delete {n} solve", "other": "Delete {n} solves"}, nDeleted: {"one": "{n} solve deleted", "other": "{n} solves deleted"}, swNewScr: "New scramble", lastSolve: "Last solve", vsPrev: "vs previous", smAll: "Not listed? Show all devices", smLog: "Log", smLive: "Your cube", smCal: "Center", smCalTip: "Hold the cube white on top, green in front, and tap Center (or tap the 3D cube)", smCalDone: "Gyroscope centered", bkT: "Backup", bkSub: "Every solve, session and simulation, to take to another device", bkExport: "Export", bkImport: "Import", bkSaved: "Backup file saved", bkDone: "Backup imported: {n} new solves", bkBad: "This file is not a Cubo Timer backup", smart: "Smart cube", modeSmart: "Smart cube", smConnect: "Connect cube", smDisconnect: "Disconnect", smConnecting: "Connecting…", smOff: "No cube connected", smNoBt: "This browser has no Bluetooth for websites. Use Chrome or Edge on a computer.", smBlocked: "Bluetooth is blocked on this page. Open the timer file on your computer in Chrome or Edge.", smOnly333: "The smart cube works with 3x3 and 3x3 one-handed.", smDo: "Next:", smUndo: "Undo:", smScrambled: "Scrambled! The timer starts on your first turn.", smInspGo: "Inspect — the timer starts on your first turn.", smRoute: "From the current state:", smSyncing: "Reading the cube…", smMacT: "Cube MAC address", smMacMsg: "Chrome didn't report the cube's address. Type it (e.g. AB:12:34:CD:56:EF) — the cube's app may show it — or turn on chrome://flags/#enable-experimental-web-platform-features so it's found automatically.", smMacBad: "Invalid MAC address", smMoves: "moves", smCross: "Cross", smPhase: "Phase", smOpenAlg: "Open the reconstruction in alg.cubing.net", smSolved: "Cube is solved", smSolvedTip: "Use it if the drawing doesn't match the cube: tells the cube it is solved now", smConnErr: "Could not connect: {msg}", smLost: "Smart cube disconnected", decTitle: "Decimal places (2 or 3)", save: "Save", edit: "Edit", editT: "Edit attempt {n}", compSessT: "Competition simulation", compAgain: "Next average", compFinish: "End simulation", compAverages: "Averages", compUsed: "Settings used", compOngoingT: "Simulation in progress", compAbortT: "Discard this average?", compAbortMsg: "Its attempts will be lost. The simulation continues.", compDiscard: "Discard", compSaved: "Simulation saved", onW: "On", compBestAvg: "Best average",
   optLang: "Language", optClear: "Clear times", clearNote: "Deletes every {ev} time in {cat}", clear: "Clear", confirm: "Confirm",
   keysHelp: "<kbd>Alt</kbd>+<kbd>Z</kbd> deletes the last time<br><kbd>Alt</kbd>+<kbd>D</kbd> deletes every time of the event", close: "Close",
   sure: "Are you sure?", cfKeys: "<kbd>Enter</kbd> confirms · <kbd>Esc</kbd> cancels", del: "Delete", delAll: "Delete all",
@@ -14754,7 +14763,7 @@ pt: {
   optInsp: "Inspeção WCA", optInspSub: "15 s; +2 após 15 s, DNF após 17 s. Desligada nas modalidades BLD",
   optHold: "Tempo segurando", optHoldSub: "Quanto segurar até o timer ficar verde",
   optHide: "Esconder tempo rodando", optHideSub: "Mostra só “resolvendo” até parar",
-  optIdle: "Tempo para encerrar a sessão automaticamente", optIdleSub: "0 = nunca (padrão: 5 min)", idleDefault: "Padrão: 5 min", minUnit: "min", optSize: "Tamanho da interface", sizeS: "Pequeno", sizeM: "Médio", sizeL: "Grande", visBar: "Mostrar na tela", showScr: "Scramble", showPrev: "Desenho do scramble", showStats: "Estatísticas", showChart: "Gráfico de evolução", showList: "Lista de tempos", showHint: "Dicas", optHint: "Mostrar dicas", secTimer: "Timer", secUI: "UI", secData: "Dados", layoutT: "Posição dos painéis", posL: "Esquerda", posR: "Direita", posB: "Embaixo", moveUp: "Subir", moveDown: "Descer", resetLayout: "Restaurar layout", layHelp: "Arraste as ferramentas para um lugar (ou toque em uma e depois no lugar). O meio é o timer.", scrSize: "Tamanho do scramble", scrNormal: "Normal", scrSmall: "Pequeno", prevScr: "Scramble anterior", copy: "Copiar", copied: "Copiado", solveN: "Solve {n}", solvesRange: "Solves {a}–{b}", optVoice: "Voz na inspeção", optVoiceSub: "Fala “8 segundos” e “12 segundos”", insp8: "8 segundos", insp12: "12 segundos", optAvg: "Média abaixo do timer", avgOff: "Desligado", avgCustom: "Personalizada…", tabSessions: "Sessões", sessEmpty: "Nenhuma sessão ainda. Uma sessão começa quando você aperta Iniciar ou começa um solve.", ongoing: "Em andamento", backSessions: "Todas as sessões", nSolves: {"one": "{n} solve", "other": "{n} solves"}, distribution: "Distribuição", binSize: "{s} s por barra", voiceF: "Feminina", voiceM: "Masculina", tabComp: "Competição", compTitle: "Simulador de competição", compFormat: "Formato", compWait: "Espera até ser chamado", compWaitSub: "Aleatória, entre estes valores", compCall: "Tempo para iniciar a inspeção após a chamada", compCallSub: "Não começar a tempo dá DNF", compLimit: "Tempo limite por solve", compLimitSub: "0 = sem limite", compBg: "Som de fundo", bgOff: "Desligado", bgCalm: "Tranquilo", bgLively: "Animado", compVol: "Volume", compPreview: "Ouvir", compStop: "Parar", compStart: "Iniciar simulação", compPreparing: "Preparando scrambles…", compAttempt: "Tentativa {n} de {total}", cubeCovered: "Cubo coberto", compWaiting: "Aguardando ser chamado…", compWaitingSub: "Fique pronto. Você vai ouvir um sinal.", compCalled: "Sua vez! Comece a inspeção", compCalledSub: "Aperte espaço para descobrir o cubo", compCalledTouch: "Toque para descobrir o cubo", compCallLeft: "{s} s para começar", compTypeInsp: "Inspeção · aperte espaço para encerrar e resolver", compTypeTime: "Digite o tempo do seu timer e tecle Enter", compNoShow: "Inspeção não iniciada a tempo: DNF", compOverLimit: "Acima do tempo limite: DNF", compNext: "Próxima tentativa", compSeeResults: "Ver resultado", compResult: "Resultado", compBest: "Melhor single", compNew: "Nova simulação", compHistory: "Simulações anteriores", compLeaveT: "Encerrar a simulação?", compLeaveMsg: "As tentativas feitas até agora serão descartadas.", compEnd: "Encerrar", moreCtl: "Mais controles", tabStats: "Stats", cancelInsp: "Cancelar inspeção", delNT: "Excluir os últimos tempos", delN: {"one": "Excluir {n} tempo", "other": "Excluir {n} tempos"}, nDeleted: {"one": "{n} tempo excluído", "other": "{n} tempos excluídos"}, swNewScr: "Novo embaralhamento", lastSolve: "Último tempo", vsPrev: "vs anterior", smAll: "Não aparece? Mostrar todos os aparelhos", smLog: "Log", bkT: "Backup", bkSub: "Todas as solves, sessões e simulações, para levar a outro aparelho", bkExport: "Exportar", bkImport: "Importar", bkSaved: "Arquivo de backup salvo", bkDone: "Backup importado: {n} solves novas", bkBad: "Este arquivo não é um backup do Cubo Timer", smart: "Smart cube", modeSmart: "Smart cube", smConnect: "Conectar cubo", smDisconnect: "Desconectar", smConnecting: "Conectando…", smOff: "Nenhum cubo conectado", smNoBt: "Este navegador não tem Bluetooth para sites. Use o Chrome ou o Edge no computador.", smBlocked: "O Bluetooth está bloqueado nesta página. Abra o arquivo do timer no computador, no Chrome ou no Edge.", smOnly333: "O smart cube funciona no 3x3 e no 3x3 com uma mão.", smDo: "Próximo:", smUndo: "Desfaça:", smScrambled: "Embaralhado! O tempo começa no seu primeiro giro.", smInspGo: "Inspecione — o tempo começa no seu primeiro giro.", smRoute: "A partir do estado atual:", smSyncing: "Lendo o cubo…", smMacT: "Endereço MAC do cubo", smMacMsg: "O Chrome não informou o endereço do cubo. Digite-o (ex.: AB:12:34:CD:56:EF) — o app do cubo pode mostrar — ou ative chrome://flags/#enable-experimental-web-platform-features para ele ser encontrado sozinho.", smMacBad: "Endereço MAC inválido", smMoves: "movimentos", smCross: "Cruz", smPhase: "Etapa", smOpenAlg: "Abrir a reconstrução no alg.cubing.net", smSolved: "Cubo resolvido", smSolvedTip: "Use se o desenho não bater com o cubo: avisa ao cubo que ele está resolvido agora", smConnErr: "Não foi possível conectar: {msg}", smLost: "Smart cube desconectado", decTitle: "Casas decimais (2 ou 3)", save: "Salvar", edit: "Editar", editT: "Editar tentativa {n}", compSessT: "Simulação de competição", compAgain: "Próxima média", compFinish: "Finalizar simulação", compAverages: "Médias", compUsed: "Configurações usadas", compOngoingT: "Simulação em andamento", compAbortT: "Descartar esta média?", compAbortMsg: "As tentativas dela serão perdidas. A simulação continua.", compDiscard: "Descartar", compSaved: "Simulação salva", onW: "Ligado", compBestAvg: "Melhor média",
+  optIdle: "Tempo para encerrar a sessão automaticamente", optIdleSub: "0 = nunca (padrão: 5 min)", idleDefault: "Padrão: 5 min", minUnit: "min", optSize: "Tamanho da interface", sizeS: "Pequeno", sizeM: "Médio", sizeL: "Grande", visBar: "Mostrar na tela", showScr: "Scramble", showPrev: "Desenho do scramble", showStats: "Estatísticas", showChart: "Gráfico de evolução", showList: "Lista de tempos", showHint: "Dicas", optHint: "Mostrar dicas", secTimer: "Timer", secUI: "UI", secData: "Dados", layoutT: "Posição dos painéis", posL: "Esquerda", posR: "Direita", posB: "Embaixo", moveUp: "Subir", moveDown: "Descer", resetLayout: "Restaurar layout", layHelp: "Arraste as ferramentas para um lugar (ou toque em uma e depois no lugar). O meio é o timer.", scrSize: "Tamanho do scramble", scrNormal: "Normal", scrSmall: "Pequeno", prevScr: "Scramble anterior", copy: "Copiar", copied: "Copiado", solveN: "Solve {n}", solvesRange: "Solves {a}–{b}", optVoice: "Voz na inspeção", optVoiceSub: "Fala “8 segundos” e “12 segundos”", insp8: "8 segundos", insp12: "12 segundos", optAvg: "Média abaixo do timer", avgOff: "Desligado", avgCustom: "Personalizada…", tabSessions: "Sessões", sessEmpty: "Nenhuma sessão ainda. Uma sessão começa quando você aperta Iniciar ou começa um solve.", ongoing: "Em andamento", backSessions: "Todas as sessões", nSolves: {"one": "{n} solve", "other": "{n} solves"}, distribution: "Distribuição", binSize: "{s} s por barra", voiceF: "Feminina", voiceM: "Masculina", tabComp: "Competição", compTitle: "Simulador de competição", compFormat: "Formato", compWait: "Espera até ser chamado", compWaitSub: "Aleatória, entre estes valores", compCall: "Tempo para iniciar a inspeção após a chamada", compCallSub: "Não começar a tempo dá DNF", compLimit: "Tempo limite por solve", compLimitSub: "0 = sem limite", compBg: "Som de fundo", bgOff: "Desligado", bgCalm: "Tranquilo", bgLively: "Animado", compVol: "Volume", compPreview: "Ouvir", compStop: "Parar", compStart: "Iniciar simulação", compPreparing: "Preparando scrambles…", compAttempt: "Tentativa {n} de {total}", cubeCovered: "Cubo coberto", compWaiting: "Aguardando ser chamado…", compWaitingSub: "Fique pronto. Você vai ouvir um sinal.", compCalled: "Sua vez! Comece a inspeção", compCalledSub: "Aperte espaço para descobrir o cubo", compCalledTouch: "Toque para descobrir o cubo", compCallLeft: "{s} s para começar", compTypeInsp: "Inspeção · aperte espaço para encerrar e resolver", compTypeTime: "Digite o tempo do seu timer e tecle Enter", compNoShow: "Inspeção não iniciada a tempo: DNF", compOverLimit: "Acima do tempo limite: DNF", compNext: "Próxima tentativa", compSeeResults: "Ver resultado", compResult: "Resultado", compBest: "Melhor single", compNew: "Nova simulação", compHistory: "Simulações anteriores", compLeaveT: "Encerrar a simulação?", compLeaveMsg: "As tentativas feitas até agora serão descartadas.", compEnd: "Encerrar", moreCtl: "Mais controles", tabStats: "Stats", cancelInsp: "Cancelar inspeção", delNT: "Excluir os últimos tempos", delN: {"one": "Excluir {n} tempo", "other": "Excluir {n} tempos"}, nDeleted: {"one": "{n} tempo excluído", "other": "{n} tempos excluídos"}, swNewScr: "Novo embaralhamento", lastSolve: "Último tempo", vsPrev: "vs anterior", smAll: "Não aparece? Mostrar todos os aparelhos", smLog: "Log", smLive: "Seu cubo", smCal: "Centralizar", smCalTip: "Segure o cubo com branco em cima e verde na frente e toque em Centralizar (ou no cubo 3D)", smCalDone: "Giroscópio centralizado", bkT: "Backup", bkSub: "Todas as solves, sessões e simulações, para levar a outro aparelho", bkExport: "Exportar", bkImport: "Importar", bkSaved: "Arquivo de backup salvo", bkDone: "Backup importado: {n} solves novas", bkBad: "Este arquivo não é um backup do Cubo Timer", smart: "Smart cube", modeSmart: "Smart cube", smConnect: "Conectar cubo", smDisconnect: "Desconectar", smConnecting: "Conectando…", smOff: "Nenhum cubo conectado", smNoBt: "Este navegador não tem Bluetooth para sites. Use o Chrome ou o Edge no computador.", smBlocked: "O Bluetooth está bloqueado nesta página. Abra o arquivo do timer no computador, no Chrome ou no Edge.", smOnly333: "O smart cube funciona no 3x3 e no 3x3 com uma mão.", smDo: "Próximo:", smUndo: "Desfaça:", smScrambled: "Embaralhado! O tempo começa no seu primeiro giro.", smInspGo: "Inspecione — o tempo começa no seu primeiro giro.", smRoute: "A partir do estado atual:", smSyncing: "Lendo o cubo…", smMacT: "Endereço MAC do cubo", smMacMsg: "O Chrome não informou o endereço do cubo. Digite-o (ex.: AB:12:34:CD:56:EF) — o app do cubo pode mostrar — ou ative chrome://flags/#enable-experimental-web-platform-features para ele ser encontrado sozinho.", smMacBad: "Endereço MAC inválido", smMoves: "movimentos", smCross: "Cruz", smPhase: "Etapa", smOpenAlg: "Abrir a reconstrução no alg.cubing.net", smSolved: "Cubo resolvido", smSolvedTip: "Use se o desenho não bater com o cubo: avisa ao cubo que ele está resolvido agora", smConnErr: "Não foi possível conectar: {msg}", smLost: "Smart cube desconectado", decTitle: "Casas decimais (2 ou 3)", save: "Salvar", edit: "Editar", editT: "Editar tentativa {n}", compSessT: "Simulação de competição", compAgain: "Próxima média", compFinish: "Finalizar simulação", compAverages: "Médias", compUsed: "Configurações usadas", compOngoingT: "Simulação em andamento", compAbortT: "Descartar esta média?", compAbortMsg: "As tentativas dela serão perdidas. A simulação continua.", compDiscard: "Descartar", compSaved: "Simulação salva", onW: "Ligado", compBestAvg: "Melhor média",
   optLang: "Idioma", optClear: "Limpar tempos", clearNote: "Apaga todos os tempos de {ev} em {cat}", clear: "Limpar", confirm: "Confirmar",
   keysHelp: "<kbd>Alt</kbd>+<kbd>Z</kbd> apaga o último tempo<br><kbd>Alt</kbd>+<kbd>D</kbd> apaga todos os tempos da modalidade", close: "Fechar",
   sure: "Tem certeza?", cfKeys: "<kbd>Enter</kbd> confirma · <kbd>Esc</kbd> cancela", del: "Excluir", delAll: "Excluir todos",
@@ -14797,7 +14806,7 @@ es: {
   optInsp: "Inspección WCA", optInspSub: "15 s; +2 después de 15 s, DNF después de 17 s. Desactivada en las modalidades BLD",
   optHold: "Tiempo de pulsación", optHoldSub: "Cuánto mantener pulsado hasta que el timer se ponga verde",
   optHide: "Ocultar el tiempo al resolver", optHideSub: "Muestra solo “resolviendo” hasta que pares",
-  optIdle: "Tiempo para terminar la sesión automáticamente", optIdleSub: "0 = nunca (predeterminado: 5 min)", idleDefault: "Predeterminado: 5 min", minUnit: "min", optSize: "Tamaño de la interfaz", sizeS: "Pequeño", sizeM: "Mediano", sizeL: "Grande", visBar: "Mostrar en pantalla", showScr: "Scramble", showPrev: "Vista del scramble", showStats: "Estadísticas", showChart: "Gráfico de evolución", showList: "Lista de tiempos", showHint: "Consejos", optHint: "Mostrar consejos", secTimer: "Timer", secUI: "UI", secData: "Datos", layoutT: "Posición de los paneles", posL: "Izquierda", posR: "Derecha", posB: "Abajo", moveUp: "Subir", moveDown: "Bajar", resetLayout: "Restablecer diseño", layHelp: "Arrastra las herramientas a un lugar (o toca una y luego el lugar). El centro es el timer.", scrSize: "Tamaño del scramble", scrNormal: "Normal", scrSmall: "Pequeño", prevScr: "Scramble anterior", copy: "Copiar", copied: "Copiado", solveN: "Solve {n}", solvesRange: "Solves {a}–{b}", optVoice: "Voz en la inspección", optVoiceSub: "Dice “8 segundos” y “12 segundos”", insp8: "8 segundos", insp12: "12 segundos", optAvg: "Media bajo el timer", avgOff: "Apagado", avgCustom: "Personalizada…", tabSessions: "Sesiones", sessEmpty: "Aún no hay sesiones. Una sesión empieza al pulsar Iniciar o al comenzar un solve.", ongoing: "En curso", backSessions: "Todas las sesiones", nSolves: {"one": "{n} solve", "other": "{n} solves"}, distribution: "Distribución", binSize: "{s} s por barra", voiceF: "Femenina", voiceM: "Masculina", tabComp: "Competición", compTitle: "Simulador de competición", compFormat: "Formato", compWait: "Espera hasta ser llamado", compWaitSub: "Aleatoria, entre estos valores", compCall: "Tiempo para iniciar la inspección tras la llamada", compCallSub: "No empezar a tiempo da DNF", compLimit: "Tiempo límite por solve", compLimitSub: "0 = sin límite", compBg: "Sonido de fondo", bgOff: "Apagado", bgCalm: "Tranquilo", bgLively: "Animado", compVol: "Volumen", compPreview: "Escuchar", compStop: "Parar", compStart: "Iniciar simulación", compPreparing: "Preparando scrambles…", compAttempt: "Intento {n} de {total}", cubeCovered: "Cubo tapado", compWaiting: "Esperando a ser llamado…", compWaitingSub: "Mantente listo. Oirás una señal.", compCalled: "¡Tu turno! Empieza la inspección", compCalledSub: "Pulsa espacio para destapar el cubo", compCalledTouch: "Toca para destapar el cubo", compCallLeft: "{s} s para empezar", compTypeInsp: "Inspección · pulsa espacio para terminarla y resolver", compTypeTime: "Escribe el tiempo de tu timer y pulsa Enter", compNoShow: "Inspección no iniciada a tiempo: DNF", compOverLimit: "Por encima del tiempo límite: DNF", compNext: "Siguiente intento", compSeeResults: "Ver resultado", compResult: "Resultado", compBest: "Mejor single", compNew: "Nueva simulación", compHistory: "Simulaciones anteriores", compLeaveT: "¿Terminar la simulación?", compLeaveMsg: "Se descartarán los intentos hechos hasta ahora.", compEnd: "Terminar", moreCtl: "Más controles", tabStats: "Stats", cancelInsp: "Cancelar inspección", delNT: "Borrar los últimos tiempos", delN: {"one": "Borrar {n} tiempo", "other": "Borrar {n} tiempos"}, nDeleted: {"one": "{n} tiempo borrado", "other": "{n} tiempos borrados"}, swNewScr: "Nueva mezcla", lastSolve: "Último tiempo", vsPrev: "vs anterior", smAll: "¿No aparece? Mostrar todos los dispositivos", smLog: "Log", bkT: "Copia de seguridad", bkSub: "Todos los tiempos, sesiones y simulaciones, para llevar a otro dispositivo", bkExport: "Exportar", bkImport: "Importar", bkSaved: "Copia guardada", bkDone: "Copia importada: {n} tiempos nuevos", bkBad: "Este archivo no es una copia del Cubo Timer", smart: "Smart cube", modeSmart: "Smart cube", smConnect: "Conectar cubo", smDisconnect: "Desconectar", smConnecting: "Conectando…", smOff: "Ningún cubo conectado", smNoBt: "Este navegador no tiene Bluetooth para sitios web. Usa Chrome o Edge en una computadora.", smBlocked: "El Bluetooth está bloqueado en esta página. Abre el archivo del timer en la computadora, en Chrome o Edge.", smOnly333: "El smart cube funciona con 3x3 y 3x3 a una mano.", smDo: "Siguiente:", smUndo: "Deshaz:", smScrambled: "¡Mezclado! El tiempo empieza en tu primer giro.", smInspGo: "Inspecciona — el tiempo empieza en tu primer giro.", smRoute: "Desde el estado actual:", smSyncing: "Leyendo el cubo…", smMacT: "Dirección MAC del cubo", smMacMsg: "Chrome no informó la dirección del cubo. Escríbela (ej.: AB:12:34:CD:56:EF) — la app del cubo puede mostrarla — o activa chrome://flags/#enable-experimental-web-platform-features para encontrarla sola.", smMacBad: "Dirección MAC no válida", smMoves: "movimientos", smCross: "Cruz", smPhase: "Etapa", smOpenAlg: "Abrir la reconstrucción en alg.cubing.net", smSolved: "Cubo resuelto", smSolvedTip: "Úsalo si el dibujo no coincide con el cubo: le dice al cubo que ahora está resuelto", smConnErr: "No se pudo conectar: {msg}", smLost: "Smart cube desconectado", decTitle: "Decimales (2 o 3)", save: "Guardar", edit: "Editar", editT: "Editar intento {n}", compSessT: "Simulación de competición", compAgain: "Siguiente promedio", compFinish: "Finalizar simulación", compAverages: "Promedios", compUsed: "Configuración usada", compOngoingT: "Simulación en curso", compAbortT: "¿Descartar este promedio?", compAbortMsg: "Se perderán sus intentos. La simulación continúa.", compDiscard: "Descartar", compSaved: "Simulación guardada", onW: "Activado", compBestAvg: "Mejor promedio",
+  optIdle: "Tiempo para terminar la sesión automáticamente", optIdleSub: "0 = nunca (predeterminado: 5 min)", idleDefault: "Predeterminado: 5 min", minUnit: "min", optSize: "Tamaño de la interfaz", sizeS: "Pequeño", sizeM: "Mediano", sizeL: "Grande", visBar: "Mostrar en pantalla", showScr: "Scramble", showPrev: "Vista del scramble", showStats: "Estadísticas", showChart: "Gráfico de evolución", showList: "Lista de tiempos", showHint: "Consejos", optHint: "Mostrar consejos", secTimer: "Timer", secUI: "UI", secData: "Datos", layoutT: "Posición de los paneles", posL: "Izquierda", posR: "Derecha", posB: "Abajo", moveUp: "Subir", moveDown: "Bajar", resetLayout: "Restablecer diseño", layHelp: "Arrastra las herramientas a un lugar (o toca una y luego el lugar). El centro es el timer.", scrSize: "Tamaño del scramble", scrNormal: "Normal", scrSmall: "Pequeño", prevScr: "Scramble anterior", copy: "Copiar", copied: "Copiado", solveN: "Solve {n}", solvesRange: "Solves {a}–{b}", optVoice: "Voz en la inspección", optVoiceSub: "Dice “8 segundos” y “12 segundos”", insp8: "8 segundos", insp12: "12 segundos", optAvg: "Media bajo el timer", avgOff: "Apagado", avgCustom: "Personalizada…", tabSessions: "Sesiones", sessEmpty: "Aún no hay sesiones. Una sesión empieza al pulsar Iniciar o al comenzar un solve.", ongoing: "En curso", backSessions: "Todas las sesiones", nSolves: {"one": "{n} solve", "other": "{n} solves"}, distribution: "Distribución", binSize: "{s} s por barra", voiceF: "Femenina", voiceM: "Masculina", tabComp: "Competición", compTitle: "Simulador de competición", compFormat: "Formato", compWait: "Espera hasta ser llamado", compWaitSub: "Aleatoria, entre estos valores", compCall: "Tiempo para iniciar la inspección tras la llamada", compCallSub: "No empezar a tiempo da DNF", compLimit: "Tiempo límite por solve", compLimitSub: "0 = sin límite", compBg: "Sonido de fondo", bgOff: "Apagado", bgCalm: "Tranquilo", bgLively: "Animado", compVol: "Volumen", compPreview: "Escuchar", compStop: "Parar", compStart: "Iniciar simulación", compPreparing: "Preparando scrambles…", compAttempt: "Intento {n} de {total}", cubeCovered: "Cubo tapado", compWaiting: "Esperando a ser llamado…", compWaitingSub: "Mantente listo. Oirás una señal.", compCalled: "¡Tu turno! Empieza la inspección", compCalledSub: "Pulsa espacio para destapar el cubo", compCalledTouch: "Toca para destapar el cubo", compCallLeft: "{s} s para empezar", compTypeInsp: "Inspección · pulsa espacio para terminarla y resolver", compTypeTime: "Escribe el tiempo de tu timer y pulsa Enter", compNoShow: "Inspección no iniciada a tiempo: DNF", compOverLimit: "Por encima del tiempo límite: DNF", compNext: "Siguiente intento", compSeeResults: "Ver resultado", compResult: "Resultado", compBest: "Mejor single", compNew: "Nueva simulación", compHistory: "Simulaciones anteriores", compLeaveT: "¿Terminar la simulación?", compLeaveMsg: "Se descartarán los intentos hechos hasta ahora.", compEnd: "Terminar", moreCtl: "Más controles", tabStats: "Stats", cancelInsp: "Cancelar inspección", delNT: "Borrar los últimos tiempos", delN: {"one": "Borrar {n} tiempo", "other": "Borrar {n} tiempos"}, nDeleted: {"one": "{n} tiempo borrado", "other": "{n} tiempos borrados"}, swNewScr: "Nueva mezcla", lastSolve: "Último tiempo", vsPrev: "vs anterior", smAll: "¿No aparece? Mostrar todos los dispositivos", smLog: "Log", smLive: "Tu cubo", smCal: "Centrar", smCalTip: "Sostén el cubo con blanco arriba y verde al frente y toca Centrar (o el cubo 3D)", smCalDone: "Giroscopio centrado", bkT: "Copia de seguridad", bkSub: "Todos los tiempos, sesiones y simulaciones, para llevar a otro dispositivo", bkExport: "Exportar", bkImport: "Importar", bkSaved: "Copia guardada", bkDone: "Copia importada: {n} tiempos nuevos", bkBad: "Este archivo no es una copia del Cubo Timer", smart: "Smart cube", modeSmart: "Smart cube", smConnect: "Conectar cubo", smDisconnect: "Desconectar", smConnecting: "Conectando…", smOff: "Ningún cubo conectado", smNoBt: "Este navegador no tiene Bluetooth para sitios web. Usa Chrome o Edge en una computadora.", smBlocked: "El Bluetooth está bloqueado en esta página. Abre el archivo del timer en la computadora, en Chrome o Edge.", smOnly333: "El smart cube funciona con 3x3 y 3x3 a una mano.", smDo: "Siguiente:", smUndo: "Deshaz:", smScrambled: "¡Mezclado! El tiempo empieza en tu primer giro.", smInspGo: "Inspecciona — el tiempo empieza en tu primer giro.", smRoute: "Desde el estado actual:", smSyncing: "Leyendo el cubo…", smMacT: "Dirección MAC del cubo", smMacMsg: "Chrome no informó la dirección del cubo. Escríbela (ej.: AB:12:34:CD:56:EF) — la app del cubo puede mostrarla — o activa chrome://flags/#enable-experimental-web-platform-features para encontrarla sola.", smMacBad: "Dirección MAC no válida", smMoves: "movimientos", smCross: "Cruz", smPhase: "Etapa", smOpenAlg: "Abrir la reconstrucción en alg.cubing.net", smSolved: "Cubo resuelto", smSolvedTip: "Úsalo si el dibujo no coincide con el cubo: le dice al cubo que ahora está resuelto", smConnErr: "No se pudo conectar: {msg}", smLost: "Smart cube desconectado", decTitle: "Decimales (2 o 3)", save: "Guardar", edit: "Editar", editT: "Editar intento {n}", compSessT: "Simulación de competición", compAgain: "Siguiente promedio", compFinish: "Finalizar simulación", compAverages: "Promedios", compUsed: "Configuración usada", compOngoingT: "Simulación en curso", compAbortT: "¿Descartar este promedio?", compAbortMsg: "Se perderán sus intentos. La simulación continúa.", compDiscard: "Descartar", compSaved: "Simulación guardada", onW: "Activado", compBestAvg: "Mejor promedio",
   optLang: "Idioma", optClear: "Borrar tiempos", clearNote: "Borra todos los tiempos de {ev} en {cat}", clear: "Borrar", confirm: "Confirmar",
   keysHelp: "<kbd>Alt</kbd>+<kbd>Z</kbd> borra el último tiempo<br><kbd>Alt</kbd>+<kbd>D</kbd> borra todos los tiempos de la modalidad", close: "Cerrar",
   sure: "¿Seguro?", cfKeys: "<kbd>Enter</kbd> confirma · <kbd>Esc</kbd> cancela", del: "Borrar", delAll: "Borrar todos",
@@ -15422,6 +15431,9 @@ function renderNet(state) {
   $("net").innerHTML = out + "</svg>";
 }
 function renderPreview(ev, s) {
+  const live = smartMode() && MIN2PHASE_EVENTS.has(ev);       // Smart cube: a 3D cube instead of the net
+  if (live !== C3.on) c3Activate(live);
+  if (live) { if (!(SM.status === "on" && SM.f)) c3Set(s ? s.state : null); else if (!C3.anim && C3.D !== SM.f) c3Set(SM.f); return; }
   $("netNote").textContent = ev === "333mbf" && s ? t("cubeOf", { n: s.n }) : "";
   if (MIN2PHASE_EVENTS.has(ev)) { renderNet(s ? s.state : null); return; }
   if (!s) { $("net").innerHTML = `<span class="ph">${scrErr[ev] ? "" : esc(t("loading"))}</span>`; return; }
@@ -15459,6 +15471,165 @@ function htm(moves) {               // quarter turns as the cube sends them → 
   return out.map(([f, a]) => mvStr(f, a));
 }
 const SM = { conn: null, subs: [], status: "off", name: "", batt: null, f: null, G: null, armed: false, rec: null, log: [] };
+/* ---------- smart cube: 3D view (CSS 3D). It follows the cube's turns and, on cubes with a gyroscope, the way it is held.
+   Frames: x right, y up, z toward the viewer (like three.js); CSS has y down, so a rotation M becomes S·M·S, S = diag(1,-1,1).
+   The gyroscope also gives whole-cube rotations (x, y, z) for the reconstruction: the turns the cube reports are relative
+   to its own centers, so each one is renamed after the side of the cube that faces it at that moment. */
+const C3 = { on: false, built: false, s: 30, faces: [], cubies: [], D: null, q: [], anim: null, raf: 0,
+  qRaw: null, qCal: null, qView: null, gyro: false, O: null, cand: null, candT: 0 };
+const M3I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const m3mul = (a, b) => { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return r; };
+const m3T = a => [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]];
+const m3vec = (a, v) => [0, 1, 2].map(i => a[i * 3] * v[0] + a[i * 3 + 1] * v[1] + a[i * 3 + 2] * v[2]);
+const m3key = a => a.map(v => Math.round(v)).join(",");
+function m3rot(ax, ang) {
+  const [x, y, z] = ax, c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
+  return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c];
+}
+const qToM = ({ x, y, z, w }) => [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+const qMul = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w });
+const qConj = q => ({ w: q.w, x: -q.x, y: -q.y, z: -q.z });
+function qNlerp(a, b, k) {           // smoothing between gyroscope samples
+  const d = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z, sg = d < 0 ? -1 : 1;
+  const r = { w: a.w + (sg * b.w - a.w) * k, x: a.x + (sg * b.x - a.x) * k, y: a.y + (sg * b.y - a.y) * k, z: a.z + (sg * b.z - a.z) * k };
+  const l = Math.hypot(r.w, r.x, r.y, r.z) || 1; return { w: r.w / l, x: r.x / l, y: r.y / l, z: r.z / l };
+}
+function css3(m, t) {                // rotation (y-up frame) + translation (y-up, px) → CSS matrix3d (column-major)
+  const S = [1, -1, 1], r = (i, j) => +(m[i * 3 + j] * S[i] * S[j]).toFixed(5);
+  return `matrix3d(${r(0, 0)},${r(1, 0)},${r(2, 0)},0,${r(0, 1)},${r(1, 1)},${r(2, 1)},0,${r(0, 2)},${r(1, 2)},${r(2, 2)},0,${t ? +t[0].toFixed(2) : 0},${t ? +(-t[1]).toFixed(2) : 0},${t ? +t[2].toFixed(2) : 0},1)`;
+}
+const C3_HOME = m3mul(m3rot([1, 0, 0], 0.45), m3rot([0, 1, 0], -0.55));   // the resting view shows U, F and R
+// sticker squares: CSS-frame basis (u, v, normal) for the faces in FNORM order U R F D L B
+const C3_BASIS = [[[1, 0, 0], [0, 0, 1], [0, -1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]];
+const C3_POS = Array.from({ length: 27 }, (_, k) => [(k / 9 | 0) - 1, ((k / 3 | 0) % 3) - 1, k % 3 - 1]);
+const C3_MAP = FPOS.map((p, i) => [(p[0] + 1) * 9 + (p[1] + 1) * 3 + (p[2] + 1), i / 9 | 0]);   // facelet → [cubie, face]
+// whole-cube rotations as matrices (x like R, y like U, z like F) and the shortest name for each of the 24 orientations
+const ROT_NAMES = (() => {
+  const g = { x: m3rot([1, 0, 0], -Math.PI / 2), y: m3rot([0, 1, 0], -Math.PI / 2), z: m3rot([0, 0, 1], -Math.PI / 2) };
+  const one = []; for (const a of "xyz") { const m1 = g[a], m2 = m3mul(m1, m1), m3 = m3mul(m2, m1); one.push([[a], m1], [[a + "2"], m2], [[a + "'"], m3]); }
+  const out = { [m3key(M3I)]: [] };
+  one.forEach(([n, m]) => { const k = m3key(m); if (!out[k]) out[k] = n; });
+  one.forEach(([n1, m1]) => one.forEach(([n2, m2]) => { if (n1[0][0] === n2[0][0]) return; const k = m3key(m3mul(m2, m1)); if (!out[k]) out[k] = [n1[0], n2[0]]; }));
+  return out;
+})();
+function c3Build() {
+  const box = $("cube3d");
+  box.innerHTML = `<div class="c3-view"><div class="c3-cube" id="c3Cube"></div></div>`;
+  const cube = $("c3Cube"); C3.faces = []; C3.cubies = [];
+  C3_POS.forEach((p, k) => {
+    const cb = document.createElement("div"); cb.className = "c3-cb"; C3.faces[k] = [];
+    for (let f = 0; f < 6; f++) { const fe = document.createElement("div"); fe.className = "c3-f"; fe.appendChild(document.createElement("i")); cb.appendChild(fe); C3.faces[k][f] = fe; }
+    cube.appendChild(cb); C3.cubies.push(cb);
+  });
+  C3.built = true;
+  new ResizeObserver(() => c3Size()).observe(box);
+  box.addEventListener("click", () => { if (C3.gyro) c3Calibrate(true); });
+}
+function c3Size() {
+  const box = $("cube3d"), w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+  const s = Math.max(12, Math.floor(Math.min(w, h) / 4.5)); C3.s = s;
+  box.style.setProperty("--s", s + "px");
+  C3.cubies.forEach((cb, k) => C3.faces[k].forEach((fe, f) => {
+    const [u, v, n] = C3_BASIS[f];
+    fe.style.transform = `matrix3d(${u},0,${v},0,${n},0,${n.map(c => c * s / 2)},1)`;
+  }));
+  c3Pose(); c3Orient();
+}
+function c3Pose(rot, layer) {        // places the cubies; `layer` cubies get the turning rotation `rot`
+  const s = C3.s;
+  C3.cubies.forEach((cb, k) => {
+    const p = C3_POS[k].map(c => c * s), r = rot && layer.has(k) ? rot : M3I;
+    cb.style.transform = css3(r, m3vec(r, p));
+  });
+}
+function c3Paint() {
+  const D = C3.D;
+  C3.faces.forEach(fs => fs.forEach(fe => { fe.firstChild.style.display = "none"; }));
+  if (!D) return;
+  C3_MAP.forEach(([k, f], i) => { const st = C3.faces[k][f].firstChild; st.style.display = "block"; st.style.background = FACE_COL[D[i]]; });
+}
+function c3Activate(on) {
+  if (on && !C3.built) c3Build();
+  C3.on = on;
+  $("net").hidden = on; $("cube3d").hidden = !on; $("prevPanel").classList.toggle("live3d", on);
+  if (on) { c3Size(); c3Loop(); }
+}
+function c3Set(D) {                  // shows a cube state at once (drops any turn still animating)
+  C3.q = []; if (C3.anim) { cancelAnimationFrame(C3.anim.raf); C3.anim = null; }
+  C3.D = D; if (!C3.on) return; c3Pose(); c3Paint();
+}
+function c3Move(m, D) {              // animates one turn; D is the state after it
+  if (!C3.on) { C3.D = D; return; }
+  C3.q.push([m, D]); if (!C3.anim) c3Next();
+}
+function c3Next() {
+  const it = C3.q.shift(); if (!it) { C3.anim = null; return; }
+  const [m, D] = it, f = mvFace(m), a = mvAmt(m), n = FNORM[f];
+  const layer = new Set(C3_POS.map((p, k) => p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1 ? k : -1).filter(k => k >= 0));
+  const ang = a === 1 ? -Math.PI / 2 : a === 3 ? Math.PI / 2 : -Math.PI, dur = C3.q.length >= 3 ? 0 : C3.q.length ? 55 : 110, t0 = performance.now();
+  const done = () => { C3.D = D; c3Pose(); c3Paint(); c3Next(); };
+  if (!dur) { done(); return; }
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - (1 - p) * (1 - p);
+    c3Pose(m3rot(n, ang * e), layer);
+    if (p < 1) C3.anim.raf = requestAnimationFrame(step); else done();
+  };
+  C3.anim = { raf: requestAnimationFrame(step) };
+}
+function c3Rel() { return C3.qRaw && C3.qCal ? qToM(qMul(qConj(C3.qCal), C3.qRaw)) : null; }
+function c3Orient() {               // the whole cube: the resting view, turned the way the real cube is held
+  const el = $("c3Cube"); if (!el) return;
+  let m = C3_HOME;
+  if (C3.gyro && C3.qView && C3.qCal) m = m3mul(C3_HOME, qToM(qMul(qConj(C3.qCal), C3.qView)));
+  el.style.transform = css3(m);
+}
+function c3Loop() {
+  cancelAnimationFrame(C3.raf);
+  const tick = () => {
+    if (!C3.on) return;
+    if (C3.gyro && C3.qRaw) { C3.qView = C3.qView ? qNlerp(C3.qView, C3.qRaw, 0.4) : C3.qRaw; c3Orient(); }
+    C3.raf = requestAnimationFrame(tick);
+  };
+  c3Orient(); C3.raf = requestAnimationFrame(tick);
+}
+function c3Calibrate(say) {          // "this is white on top, green in front"
+  if (!C3.qRaw) return;
+  C3.qCal = C3.qRaw; C3.qView = C3.qRaw; C3.O = M3I.slice(); C3.cand = null;
+  if (say) toast(t("smCalDone"));
+}
+function c3Gyro(q, ts) {
+  C3.qRaw = q;
+  if (!C3.gyro) { C3.gyro = true; if (!C3.qCal) c3Calibrate(false); renderSmart(); }
+  const M = c3Rel(); if (!M) return;
+  // nearest of the 24 grips; it counts once it is clearly closer (< 35°) for 120 ms, so tilting the cube doesn't
+  const C = Array(9).fill(0), used = new Set();
+  for (let j = 0; j < 3; j++) {
+    let bi = 0, bv = 0; for (let i = 0; i < 3; i++) if (Math.abs(M[i * 3 + j]) > Math.abs(bv)) { bv = M[i * 3 + j]; bi = i; }
+    if (used.has(bi)) { C3.cand = null; return; } used.add(bi); C[bi * 3 + j] = Math.sign(bv);
+  }
+  const tr = C.reduce((s, v, k) => s + v * M[k], 0);
+  if (!ROT_NAMES[m3key(C)] || (tr - 1) / 2 < Math.cos(35 * Math.PI / 180) || m3key(C) === m3key(C3.O || M3I)) { C3.cand = null; return; }
+  if (!C3.cand || m3key(C3.cand) !== m3key(C)) { C3.cand = C; C3.candT = ts; return; }
+  if (ts - C3.candT < 120) return;
+  const d = ROT_NAMES[m3key(m3mul(C, m3T(C3.O || M3I)))] || [];
+  C3.O = C; C3.cand = null;
+  if (st === "running" && SM.rec && SM.rec.v) SM.rec.v.push(...d);
+}
+function c3Name(m) {                 // a turn of the cube's own face → the face that is in that place now
+  if (!C3.gyro || !C3.O) return m;
+  const n = m3vec(C3.O, FNORM[mvFace(m)]), f = FNORM.findIndex(v => v[0] === Math.round(n[0]) && v[1] === Math.round(n[1]) && v[2] === Math.round(n[2]));
+  return f < 0 ? m : "URFDLB"[f] + m.slice(1);
+}
+const isRot = m => /^[xyz]/.test(m);
+function htmV(tokens) {              // like htm(), for a list that also holds cube rotations
+  const out = [];
+  tokens.forEach(m => {
+    const l = out[out.length - 1], a = mvAmt(m), k = m[0];
+    if (l && l[0] === k) { l[1] = (l[1] + a) % 4; if (!l[1]) out.pop(); } else out.push([k, a]);
+  });
+  return out.map(([k, a]) => k + ["", "", "2", "'"][a]);
+}
 function smartMode() { return S.cur === "smart"; }         // the Smart cube practice type: the cube drives the timer
 function typingMode() { return S.settings.mode === "type" && !smartMode(); }
 function smGuide() {                // guidance for the current scramble, from wherever the cube is now
@@ -15476,20 +15647,18 @@ function smReroute(G) {
   G.moves = (min2phase.route(SM.f, G.target) || "").split(/\s+/).filter(Boolean);
   G.idx = 0; G.rem = G.moves.length ? mvAmt(G.moves[0]) : 0; G.fix = []; G.custom = true;
 }
-function smScrambled() {            // the cube matches the scramble: inspection, or the first turn starts the timer
-  const s = curScr(); SM.G = null;
-  if (inspOn()) { SM.armed = false; startInsp(); }
-  else { SM.armed = true; SM.armedFor = s ? s.moves : ""; holdFrom = "idle"; }
-  renderSmart();
+function smScrambled() {            // the cube matches the scramble: WCA inspection starts, the first turn starts the timer
+  SM.G = null; SM.armed = false; startInsp(); renderSmart();
 }
-function smMove(m, ts) {
+function smMove(m, ts, nf) {
   if (!SM.f) return;
-  SM.f = min2phase.applyMoves(SM.f, m) || SM.f;
+  SM.f = nf || min2phase.applyMoves(SM.f, m) || SM.f;
+  c3Move(m, SM.f);
   if (curTab !== "timer" || !smartMode()) return;
   if (st === "running" && SM.rec) { smRecord(m, ts); return; }
   if (st === "insp" || (SM.armed && st === "idle")) {          // first turn after scrambling: go
     SM.armed = false; if (st !== "insp") holdFrom = "idle";
-    start(); t0 = ts; SM.rec = { m: [], t: [], cross: {}, ph: [null, null, null, null], face: -1 };
+    start(); t0 = ts; SM.rec = { m: [], t: [], cross: {}, ph: [null, null, null, null], face: -1, v: C3.gyro ? (ROT_NAMES[m3key(C3.O || M3I)] || []).slice() : null };
     smRecord(m, ts); return;
   }
   if (st !== "idle") return;
@@ -15507,7 +15676,7 @@ function smMove(m, ts) {
 }
 function smRecord(m, ts) {
   const R = SM.rec, k = R.m.length, f = SM.f;
-  R.m.push(m); R.t.push(Math.max(0, Math.round(ts - t0)));
+  R.m.push(m); R.t.push(Math.max(0, Math.round(ts - t0))); if (R.v) R.v.push(c3Name(m));
   for (let face = 0; face < 6; face++) if (R.cross[face] == null && crossDone(f, face)) R.cross[face] = k;
   if (R.ph[1] == null) for (let face = 0; face < 6; face++) if (R.cross[face] != null && f2lDone(f, face)) { R.face = face; R.ph[0] = R.cross[face]; R.ph[1] = k; break; }
   if (R.ph[1] != null && R.ph[2] == null && ollDone(f, R.face)) R.ph[2] = k;
@@ -15522,21 +15691,26 @@ function smAttach(x) {              // moves, their times (delta-coded) and the 
   const R = SM.rec; SM.rec = null; if (!R || !R.m.length) return;
   let last = 0; const d = R.t.map(v => { const q = Math.max(0, v - last); last = v; return q.toString(36); });
   x.sm = { m: R.m.join(" "), t: d.join(","), ph: R.ph, cf: R.face };
+  if (R.v) x.sm.v = R.v.join(" ");      // with the cube rotations the gyroscope saw, turns named as the solver saw them
 }
 function smTimes(sm) { let a = 0; return sm.t.split(",").map(v => (a += parseInt(v, 36) || 0)); }
 function smSummary(x) {             // what a recorded solve shows: face turns, TPS and the four phases
   const sm = x.sm, mv = sm.m.split(" "), T = smTimes(sm), n = htm(mv).length, ph = sm.ph || [];
   const names = [t("smCross"), "F2L", "OLL", "PLL"], rows = [];
+  let vt = sm.v ? sm.v.split(" ") : null; const vi = [];
+  if (vt) { vt.forEach((m, j) => { if (!isRot(m)) vi.push(j); }); if (vi.length !== mv.length) vt = null; }
+  const turns = seg => seg.filter(m => !isRot(m)).length;
   if (ph[0] != null) {
     let prevI = -1, prevT = 0;
     for (let i = 0; i < 4; i++) {
       const end = i === 3 ? mv.length - 1 : ph[i]; if (end == null) break;
-      const seg = htm(mv.slice(prevI + 1, end + 1)), tEnd = i === 3 ? x.t : T[end], dur = Math.max(0, tEnd - prevT);
-      rows.push({ name: names[i], t: dur, n: seg.length, moves: seg.join(" ") });
+      const seg = vt ? htmV(vt.slice(prevI < 0 ? 0 : vi[prevI] + 1, i === 3 ? vt.length : vi[end] + 1)) : htm(mv.slice(prevI + 1, end + 1));
+      const tEnd = i === 3 ? x.t : T[end], dur = Math.max(0, tEnd - prevT);
+      rows.push({ name: names[i], t: dur, n: turns(seg), moves: seg.join(" ") });
       prevI = end; prevT = tEnd;
     }
   }
-  return { n, tps: x.t > 0 ? n / (x.t / 1000) : 0, rows, all: htm(mv).join(" ") };
+  return { n, tps: x.t > 0 ? n / (x.t / 1000) : 0, rows, all: (vt ? htmV(vt) : htm(mv)).join(" ") };
 }
 function renderSmartInfo() {
   const list = evSolves(), l = list[list.length - 1], el = $("smartInfo");
@@ -15559,13 +15733,14 @@ function smInfoHtml(x) {             // the section of the solve popup for a sma
   return `<div class="sm-sum"><b>${s.n}</b> ${esc(t("smMoves"))} · <b>${s.tps.toFixed(2)}</b> TPS</div>${tab}<pre class="info-pre sm-recon">${esc(lines.join("\n"))}</pre><a class="sm-link" href="${url}" target="_blank" rel="noopener">${esc(t("smOpenAlg"))} ↗</a>`;
 }
 function renderSmart() {
+  if ((smartMode() && MIN2PHASE_EVENTS.has(S.settings.ev)) !== C3.on) renderPreview(S.settings.ev, curScr());
   const bar = $("smartBar"), on = smartMode();
   bar.hidden = !on; if (!on) { markGuide(); return; }
   const ok3 = MIN2PHASE_EVENTS.has(S.settings.ev);
   const dot = SM.status === "on" ? "on" : SM.status === "connecting" ? "busy" : "";
   const who = SM.status === "on" ? `${esc(SM.name)}${SM.batt != null ? ` · ${SM.batt}%` : ""}` : esc(t(SM.status === "connecting" ? "smConnecting" : "smOff"));
   const btn = SM.status === "on"
-    ? `<button type="button" class="btn sm-b" data-sm="solved" title="${esc(t("smSolvedTip"))}">${esc(t("smSolved"))}</button><button type="button" class="btn sm-b" data-sm="off">${esc(t("smDisconnect"))}</button>`
+    ? `${C3.gyro ? `<button type="button" class="btn sm-b" data-sm="cal" title="${esc(t("smCalTip"))}">${esc(t("smCal"))}</button>` : ""}<button type="button" class="btn sm-b" data-sm="solved" title="${esc(t("smSolvedTip"))}">${esc(t("smSolved"))}</button><button type="button" class="btn sm-b" data-sm="off">${esc(t("smDisconnect"))}</button>`
     : `<button type="button" class="btn sm-b accent" data-sm="on"${SM.status === "connecting" ? " disabled" : ""}>${esc(t("smConnect"))}</button><button type="button" class="sm-all" data-sm="all"${SM.status === "connecting" ? " disabled" : ""}>${esc(t("smAll"))}</button>`;
   let msg = "";
   if (!ok3) msg = esc(t("smOnly333"));
@@ -15631,14 +15806,16 @@ async function smConnect() {           // GAN, MoYu (WCU) and QiYi cubes, throug
     if (cube.macAddress) { S.settings.smMac = Object.assign({}, S.settings.smMac, { [SM.name]: cube.macAddress }); persist("meta"); }
     const ev = cube.events;
     SM.subs = [
-      ev.moves.subscribe(m => smMove(m.move, m.localTimestamp != null ? m.localTimestamp : performance.now())),
-      ev.state.subscribe(s => { if (!s.facelets) return; const first = !SM.f; SM.f = s.facelets; if (first) smGuide(); else renderSmart(); }),
+      ev.state.subscribe(s => { if (!s.facelets) return; if (s.type === "state") SM.nextF = s.facelets; else smStatus(s.facelets); }),
+      ev.moves.subscribe(m => { const nf = SM.nextF; SM.nextF = null; if (nf) smMove(m.move, m.localTimestamp != null ? m.localTimestamp : performance.now(), nf); }),
       ev.info.subscribe(i => { if (i.type === "battery") { SM.batt = i.battery; renderSmart(); } })
     ];
+    if (ev.orientation) SM.subs.push(ev.orientation.subscribe(o => c3Gyro(o.quaternion, o.localTimestamp || performance.now())));
     if (ev.diagnostics) SM.subs.push(ev.diagnostics.subscribe(d => smLog(`diag: ${d.message}`)));
     if (ev.connection) SM.subs.push(ev.connection.subscribe(c => { if (c.type === "disconnected" && SM.conn === cube) { smDrop(); toast(t("smLost")); } }));
     renderSmart();
     try { cube.commands.requestBattery && await cube.commands.requestBattery(); } catch (er) {}
+    if (cube.commands.setGyro) { try { await cube.commands.setGyro(true); smLog("gyroscope on"); } catch (er) { smLog(`gyroscope: ${er && er.message}`); } }
   } catch (e) {
     smLog(`FAILED ${e && e.name}: ${e && e.message || e}`);
     SM.status = SM.conn ? "on" : "off"; renderSmart();
@@ -15650,18 +15827,26 @@ async function smConnect() {           // GAN, MoYu (WCU) and QiYi cubes, throug
 }
 function smDrop() {
   (SM.subs || []).forEach(s => { try { s.unsubscribe(); } catch (e) {} });
-  SM.conn = null; SM.subs = []; SM.status = "off"; SM.f = null; SM.G = null; SM.armed = false; SM.batt = null;
-  renderSmart();
+  SM.conn = null; SM.subs = []; SM.status = "off"; SM.f = null; SM.G = null; SM.armed = false; SM.batt = null; SM.nextF = null;
+  C3.gyro = false; C3.qRaw = C3.qCal = C3.qView = C3.O = C3.cand = null;
+  renderSmart(); renderPreview(S.settings.ev, curScr());
+}
+function smStatus(f) {               // a full state from the cube (on connecting, after a sync or a lost turn)
+  const first = !SM.f; SM.f = f; SM.nextF = null; c3Set(f);
+  if (first) { smGuide(); return; }
+  const G = SM.G;
+  if (st === "idle" && G) { if (f === G.target) smScrambled(); else { smReroute(G); renderSmart(); } } else renderSmart();
 }
 $("smartBar").addEventListener("click", async e => {
   const b = e.target.closest("button[data-sm]"); if (!b) return; b.blur();
   if (b.dataset.sm === "on") smConnect();
   else if (b.dataset.sm === "all") { globalThis.__cubeAll = true; try { await smConnect(); } finally { globalThis.__cubeAll = false; } }   // the cube is missing from the list: show every Bluetooth device
+  else if (b.dataset.sm === "cal") c3Calibrate(true);
   else if (b.dataset.sm === "log") { $("smLogTxt").textContent = SM.log.join("\n"); $("smLogDlg").showModal(); }
   else if (b.dataset.sm === "off") { const c = SM.conn; smDrop(); try { c && await c.commands.disconnect(); } catch (er) {} }
   else if (b.dataset.sm === "solved" && SM.conn) {     // the app lost track: the cube in hand is solved
     try { await SM.conn.commands.sync(); } catch (er) {}
-    SM.f = SOLVED_F; SM.G = null; SM.armed = false; smGuide();
+    SM.f = SOLVED_F; SM.nextF = null; c3Set(SOLVED_F); SM.G = null; SM.armed = false; smGuide();
   }
 });
 
@@ -15713,6 +15898,7 @@ function markMoves(span) {
   scope.querySelectorAll(".mv").forEach(x => { if (after) x.classList.add("mv-after"); if (x === span) { x.classList.add("mv-on"); after = true; } });
 }
 function previewUpTo(ev, s, k, end) {   // end = null shows the whole scramble again
+  if (C3.on) return;
   if (MIN2PHASE_EVENTS.has(ev)) { renderNet(end == null ? s.state : min2phase.fromScramble(s.moves.slice(0, end))); return; }
   const tp = $("net").querySelector("twisty-player"); if (!tp) return;
   const full = ev === "333mbf" ? s.list[k < 0 ? 0 : k] : s.moves;
