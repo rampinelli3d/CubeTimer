@@ -15476,7 +15476,7 @@ const SM = { conn: null, subs: [], status: "off", name: "", batt: null, f: null,
    The gyroscope also gives whole-cube rotations (x, y, z) for the reconstruction: the turns the cube reports are relative
    to its own centers, so each one is renamed after the side of the cube that faces it at that moment. */
 const C3 = { on: false, built: false, s: 30, faces: [], cubies: [], D: null, q: [], anim: null, raf: 0,
-  qRaw: null, qCal: null, qView: null, gyro: false, O: null, cand: null, candT: 0 };
+  qRaw: null, qCal: null, qView: null, gyro: false, O: null, cand: null, candT: 0, hist: [] };
 const M3I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const m3mul = (a, b) => { const r = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return r; };
 const m3T = a => [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]];
@@ -15600,6 +15600,7 @@ function c3Calibrate(say) {          // "this is white on top, green in front"
 }
 function c3Gyro(q, ts) {
   C3.qRaw = q;
+  C3.hist.push([performance.now(), q]); if (C3.hist.length > 80) C3.hist.shift();
   if (!C3.gyro) { C3.gyro = true; if (!C3.qCal) c3Calibrate(false); renderSmart(); }
   const M = c3Rel(); if (!M) return;
   // nearest of the 24 grips; it counts once it is clearly closer (< 35°) for 120 ms, so tilting the cube doesn't
@@ -15617,13 +15618,18 @@ function c3Gyro(q, ts) {
   if (st === "running" && SM.rec && SM.rec.v) d.forEach(x => { SM.rec.v.push(x); SM.rec.vc.push(0); });
 }
 const isRot = m => /^[xyz]/.test(m);
-function htmV(tokens) {              // like htm(), for a list that also holds cube rotations
-  const out = [];
-  tokens.forEach(m => {
-    const l = out[out.length - 1], a = mvAmt(m), k = m[0];
-    if (l && l[0] === k) { l[1] = (l[1] + a) % 4; if (!l[1]) out.pop(); } else out.push([k, a]);
+function htmV(tokens, times) {       // like htm(), for a list that also holds slices, wide moves and cube rotations
+  const out = [];                    // times: per token [first, last] turn, to mark two opposite faces turned at once: (U D')
+  tokens.forEach((m, i) => {
+    const l = out[out.length - 1], a = mvAmt(m), k = m[0], tm = times && times[i];
+    if (l && l[0] === k) { l[1] = (l[1] + a) % 4; if (tm) l[2] = l[2] ? [l[2][0], tm[1]] : tm; if (!l[1]) out.pop(); } else out.push([k, a, tm]);
   });
-  return out.map(([k, a]) => k + ["", "", "2", "'"][a]);
+  const res = out.map(([k, a]) => k + ["", "", "2", "'"][a]);
+  for (let i = 0; i + 1 < out.length; i++) {
+    const [k1, , t1] = out[i], [k2, , t2] = out[i + 1], f = "URFDLB".indexOf(k1), g = "URFDLB".indexOf(k2);
+    if (f >= 0 && g >= 0 && f !== g && f % 3 === g % 3 && t1 && t2 && t2[0] - t1[1] <= 80) { res[i] = "(" + res[i]; res[i + 1] += ")"; i++; }
+  }
+  return res;
 }
 function smartMode() { return S.cur === "smart"; }         // the Smart cube practice type: the cube drives the timer
 function typingMode() { return S.settings.mode === "type" && !smartMode(); }
@@ -15679,15 +15685,27 @@ function smRecord(m, ts) {
   if (R.ph[1] != null && R.ph[2] == null && ollDone(f, R.face)) R.ph[2] = k;
   if (f === SOLVED_F) { if (R.ph[1] != null) { if (R.ph[2] == null) R.ph[2] = k; R.ph[3] = k; } stopSmart(ts); }
 }
-/* Slice moves. The cube reports turns relative to its centers, so M arrives as R and L' (the centers turned with the
-   slice). Turns on one axis that come within 200 ms are grouped; if both outer layers went the same way it was a slice:
-   M, E or S, counted as one move, and the centers' new direction is kept for naming the turns that follow. */
+/* Slices, wide moves and two faces at once. The cube reports turns relative to its centers, so U D' (both faces turned
+   together) and E arrive as the same two turns, and r arrives as L. What tells them apart is whether the centers turned
+   too, which the gyroscope (it sits on the core) shows. Turns on one axis within 200 ms are grouped and compared with how
+   far the core turned about that axis: it stayed → faces (U D'), it followed → a slice (E) or a wide move (r).
+   Without a gyroscope: R L' is read as M and F B' as S, but U D' stays U D', which is what G perms use. */
+function c3Twist(q0, f) {           // degrees the core turned clockwise about its own face f since q0
+  const d = qMul(qConj(q0), C3.qRaw), n = FNORM[f];
+  let a = -2 * Math.atan2(d.x * n[0] + d.y * n[1] + d.z * n[2], d.w) * 180 / Math.PI;
+  a = ((a + 180) % 360 + 360) % 360 - 180; return a;
+}
 function smGroup(m, ts) {
   const R = SM.rec, f = mvFace(m);
   if (R.grp && (f % 3 !== R.grp.ax || ts - R.grp.last > 200)) smFlush();
-  if (!R.grp) R.grp = { ax: f % 3, a: [0, 0, 0, 0, 0, 0], c: [0, 0, 0, 0, 0, 0], order: [], n: 0, last: ts, O0: (C3.O || M3I).slice(), at: R.v.length };
-  const g = R.grp; g.a[f] = (g.a[f] + mvAmt(m)) % 4; g.c[f]++; g.n++; g.last = ts; if (!g.order.includes(f)) g.order.push(f);
+  if (!R.grp) R.grp = { ax: f % 3, a: [0, 0, 0, 0, 0, 0], c: [0, 0, 0, 0, 0, 0], order: [], n: 0, last: ts, O0: (C3.O || M3I).slice(), at: R.v.length, q0: c3Before(R.seen || 0) };
+  const g = R.grp; g.a[f] = (g.a[f] + mvAmt(m)) % 4; g.c[f]++; g.n++; g.last = ts; R.seen = performance.now(); if (!g.order.includes(f)) g.order.push(f);
   clearTimeout(R.grpT); R.grpT = setTimeout(() => { if (SM.rec === R) smFlush(); }, 220);
+}
+function c3Before(prev) {            // how the core was held just before this turn: up to 250 ms back, not before the last turn
+  const now = performance.now(), from = Math.max(prev, now - 250), h = C3.hist;
+  if (!C3.gyro || !h.length || now - h[h.length - 1][0] > 400) return null;
+  return (h.find(e => e[0] >= from) || h[h.length - 1])[1];
 }
 function smViewFace(f, O) {          // the cube's own face f → the face it is on for the solver
   const n = m3vec(O, FNORM[f]);
@@ -15699,16 +15717,37 @@ function smFlush() {
   const p = g.ax, q = p + 3, a = g.a[p], b = g.a[q], sfx = k => ["", "", "2", "'"][k], O0 = g.O0, toks = [];
   // the tokens go where the group started: a rotation the gyroscope logged meanwhile comes after them
   const put = () => { R.v.splice(g.at, 0, ...toks.map(x => x[0])); R.vc.splice(g.at, 0, ...toks.map(x => x[1])); };
+  const turned = (names, O1) => {    // the centers moved with this group; the count goes on its last token
+    // the gyroscope may already have logged that as a cube rotation: it was this move
+    if (m3key(C3.O || M3I) === m3key(O1) && R.v.length > g.at) { R.v.splice(g.at); R.vc.splice(g.at); }
+    if (R.v.length === g.at) C3.O = O1;
+    names.forEach((x, i) => toks.push([x, i === names.length - 1 ? g.n + R.carry : 0])); R.carry = 0; put();
+  };
   if (a && (a + b) % 4 === 0) {
     const vp = smViewFace(p, O0), ax = vp % 3, follow = [3, 4, 2][ax];       // E follows D, M follows L, S follows F
-    const amt = follow === vp ? a : b, k = (4 - amt) % 4, O1 = m3mul(m3rot(FNORM[follow], -Math.PI / 2 * k), O0);
-    // with a gyroscope: if the centers clearly stayed put, it was R and L' after all
-    const M = C3.gyro ? c3Rel() : null, cosTo = A => (A.reduce((s, v, i) => s + v * M[i], 0) - 1) / 2;
-    if (!M || !(cosTo(O0) > 0.9 && cosTo(O1) < 0.42)) {
-      // the gyroscope may already have logged the centers turning as a cube rotation: that was this slice
-      if (m3key(C3.O || M3I) === m3key(O1) && R.v.length > g.at) { R.v.splice(g.at); R.vc.splice(g.at); }
-      else if (m3key(C3.O || M3I) !== m3key(O0)) { toks.push(["EMS"[ax] + sfx(k), g.n + R.carry]); R.carry = 0; put(); return; }
-      C3.O = O1; toks.push(["EMS"[ax] + sfx(k), g.n + R.carry]); R.carry = 0; put(); return;
+    const amt = follow === vp ? a : b, k = (4 - amt) % 4, full = k === 2 ? 180 : 90;
+    const tw = g.q0 ? Math.abs(c3Twist(g.q0, p)) : null;
+    // the last turn of a solve is judged at once, while the core may still be moving
+    const slice = tw == null ? ax !== 0 : tw > full * (performance.now() - R.seen < 80 ? 0.35 : 0.5);
+    smLog(`${"EMS"[ax]}${sfx(k)} or two faces? core turned ${tw == null ? "?" : Math.round(tw)}° → ${slice ? "slice" : "two faces"}`);
+    if (slice) { turned(["EMS"[ax] + sfx(k)], m3mul(m3rot(FNORM[follow], -Math.PI / 2 * k), O0)); return; }
+  } else if (g.q0 && !a !== !b) {    // one face: with the core turning the other way it was the wide move opposite
+    const f = a ? p : q, n = a || b, c = 4 - n, tw = c3Twist(g.q0, f);
+    if ((Math.round(tw / 90) + 4) % 4 === c) {
+      const vf = smViewFace(f, O0);
+      turned(["urfdlb"[(vf + 3) % 6] + sfx(n)], m3mul(m3rot(FNORM[vf], -Math.PI / 2 * c), O0)); return;
+    }
+  } else if (g.q0 && a && b) {       // both faces by different amounts: a slice or wide move next to a face turn (F' S)
+    const c = (Math.round(c3Twist(g.q0, p) / 90) + 4) % 4;                    // c: how the core turned, seen from face p
+    if (c) {
+      const vp = smViewFace(p, O0), vq = (vp + 3) % 6, P = (a + c) % 4, Q = (b + 4 - c) % 4, names = [];
+      if (P === c) { if (Q) names.push("URFDLB"[vq] + sfx(Q)); names.push("urfdlb"[vp] + sfx(c)); }
+      else if (Q === 4 - c) { if (P) names.push("URFDLB"[vp] + sfx(P)); names.push("urfdlb"[vq] + sfx(Q)); }
+      else {
+        if (P) names.push("URFDLB"[vp] + sfx(P)); if (Q) names.push("URFDLB"[vq] + sfx(Q));
+        names.push("EMS"[vp % 3] + sfx([3, 4, 2][vp % 3] === vp ? c : 4 - c));
+      }
+      turned(names, m3mul(m3rot(FNORM[vp], -Math.PI / 2 * c), O0)); return;
     }
   }
   g.order.forEach(f => { if (g.a[f]) { toks.push(["URFDLB"[smViewFace(f, O0)] + sfx(g.a[f]), g.c[f] + R.carry]); R.carry = 0; } else R.carry += g.c[f]; });
@@ -15739,17 +15778,19 @@ function smSummary(x) {             // what a recorded solve shows: face turns, 
     if (vi.length !== mv.length || vc.length !== vt.length) vt = null;
   }
   const turns = seg => seg.filter(m => !isRot(m)).length;
+  const tt = vt ? vt.map(() => null) : null; if (vt) vi.forEach((j, i) => { tt[j] = tt[j] ? [tt[j][0], T[i]] : [T[i], T[i]]; });
+  const cut = (a, b) => htmV(vt.slice(a, b), tt.slice(a, b));
   if (ph[0] != null) {
     let prevI = -1, prevT = 0;
     for (let i = 0; i < 4; i++) {
       const end = i === 3 ? mv.length - 1 : ph[i]; if (end == null) break;
-      const seg = vt ? (prevI >= 0 && vi[prevI] === vi[end] && i < 3 ? [] : htmV(vt.slice(prevI < 0 ? 0 : vi[prevI] + 1, i === 3 ? vt.length : vi[end] + 1))) : htm(mv.slice(prevI + 1, end + 1));
+      const seg = vt ? (prevI >= 0 && vi[prevI] === vi[end] && i < 3 ? [] : cut(prevI < 0 ? 0 : vi[prevI] + 1, i === 3 ? vt.length : vi[end] + 1)) : htm(mv.slice(prevI + 1, end + 1));
       const tEnd = i === 3 ? x.t : T[end], dur = Math.max(0, tEnd - prevT);
       rows.push({ name: names[i], t: dur, n: turns(seg), moves: seg.join(" ") });
       prevI = end; prevT = tEnd;
     }
   }
-  const all = vt ? htmV(vt) : htm(mv), nn = vt ? turns(all) : n;          // slice moves count as one
+  const all = vt ? cut(0) : htm(mv), nn = vt ? turns(all) : n;            // slice turn metric: M, E, S and r are one, U D' is two
   return { n: nn, tps: x.t > 0 ? nn / (x.t / 1000) : 0, rows, all: all.join(" ") };
 }
 function renderSmartInfo() {
@@ -15868,7 +15909,7 @@ async function smConnect() {           // GAN, MoYu (WCU) and QiYi cubes, throug
 function smDrop() {
   (SM.subs || []).forEach(s => { try { s.unsubscribe(); } catch (e) {} });
   SM.conn = null; SM.subs = []; SM.status = "off"; SM.f = null; SM.G = null; SM.armed = false; SM.batt = null; SM.nextF = null;
-  C3.gyro = false; C3.qRaw = C3.qCal = C3.qView = C3.O = C3.cand = null;
+  C3.gyro = false; C3.hist = []; C3.qRaw = C3.qCal = C3.qView = C3.O = C3.cand = null;
   renderSmart(); renderPreview(S.settings.ev, curScr());
 }
 function smStatus(f) {               // a full state from the cube (on connecting, after a sync or a lost turn)
