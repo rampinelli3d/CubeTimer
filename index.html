@@ -15880,6 +15880,7 @@ function smReroute(G) {             // the shorter of: undo what went wrong and 
   const r = min2phase.route(SM.f, G.target), found = r == null ? null : r.split(/\s+/).filter(Boolean);
   const ok = back.length && min2phase.applyMoves(SM.f, back.join(" ")) === G.target;
   G.moves = found && (!ok || found.length < back.length) ? found : ok ? back : [];
+  clearTimeout(G.halfT); G.show = false;
   G.idx = 0; G.rem = G.moves.length ? mvAmt(G.moves[0]) : 0; G.fix = []; G.custom = true;
 }
 function smScrambled() {            // the cube matches the scramble: WCA inspection starts, the first turn starts the timer
@@ -15901,11 +15902,18 @@ function smMove(m, ts, nf) {
   if (st !== "idle") return;
   const G = SM.G; if (!G) { renderSmart(); return; }
   const f = mvFace(m), a = mvAmt(m);
-  const next = () => { G.idx++; G.rem = G.idx < G.moves.length ? mvAmt(G.moves[G.idx]) : 0; };
-  const wrong = () => G.fix.push([f, (4 - a) % 4]);
+  const next = () => { G.show = false; clearTimeout(G.halfT); G.idx++; G.rem = G.idx < G.moves.length ? mvAmt(G.moves[G.idx]) : 0; };
+  const wrong = () => { G.show = true; G.fix.push([f, (4 - a) % 4, (4 - a) % 4]); };
+  // half of a double turn: the text stays R2 until the other half is done, something goes wrong or a second passes
+  const half = () => { clearTimeout(G.halfT); G.halfT = setTimeout(() => {
+    if (SM.G !== G) return;
+    if (G.fix.length) { const x = G.fix[G.fix.length - 1]; x[2] = x[1]; } else G.show = true;
+    markGuide();
+  }, 1000); };
   if (G.fix.length) {               // undoing a wrong turn
     const top = G.fix[G.fix.length - 1];
-    if (top[0] === f) { top[1] = (top[1] - a + 4) % 4; if (!top[1]) G.fix.pop(); } else wrong();
+    if (top[0] === f) { top[1] = (top[1] - a + 4) % 4; if (!top[1]) G.fix.pop(); else if (top[2] === 2 && top[1] !== 2) half(); else top[2] = top[1]; }
+    else { top[2] = top[1]; wrong(); }
   } else if (G.idx < G.moves.length) {
     const c = G.moves[G.idx], n = G.moves[G.idx + 1];
     if (n && mvFace(c) !== f && mvFace(n) === f && f % 3 === mvFace(c) % 3 && G.rem === mvAmt(c)) {   // U D' may be done as D' U
@@ -15913,7 +15921,7 @@ function smMove(m, ts, nf) {
     }
     const w = G.moves[G.idx];
     if (mvFace(w) !== f || (mvAmt(w) !== 2 && a !== G.rem)) wrong();
-    else { G.rem = (G.rem - a + 4) % 4; if (!G.rem) next(); }                                         // R2 can be done as R R or R' R'
+    else { G.rem = (G.rem - a + 4) % 4; if (!G.rem) next(); else half(); }                                         // R2 can be done as R R or R' R'
   } else wrong();
   if (G.fix.length > FIX_MAX || (!G.fix.length && G.idx >= G.moves.length && SM.f !== G.target)) smReroute(G);
   if (SM.f === G.target) smScrambled(); else renderSmart();
@@ -16128,10 +16136,10 @@ function markGuide() {              // the scramble box is the guide: turns done
   if (!G) { if (SM.gh && s) el.innerHTML = mvSpans(s.moves); SM.gh = ""; return; }
   const sp = (m, c) => `<span class="mv${c}">${m}</span>`, out = [], bad = G.fix.length;
   G.moves.forEach((m, i) => {
-    if (i === G.idx) for (let k = bad - 1; k >= 0; k--) out.push(sp(mvStr(G.fix[k][0], G.fix[k][1]), " mv-bad" + (k === bad - 1 ? " mv-cur" : "")));
-    out.push(i < G.idx ? sp(m, " mv-done") : i === G.idx ? sp(mvStr(mvFace(m), G.rem), bad ? "" : " mv-cur") : sp(m, ""));
+    if (i === G.idx) for (let k = bad - 1; k >= 0; k--) out.push(sp(mvStr(G.fix[k][0], G.fix[k][2]), " mv-bad" + (k === bad - 1 ? " mv-cur" : "")));
+    out.push(i < G.idx ? sp(m, " mv-done") : i === G.idx ? sp(G.show ? mvStr(mvFace(m), G.rem) : m, bad ? "" : " mv-cur") : sp(m, ""));
   });
-  if (G.idx >= G.moves.length) for (let k = bad - 1; k >= 0; k--) out.push(sp(mvStr(G.fix[k][0], G.fix[k][1]), " mv-bad" + (k === bad - 1 ? " mv-cur" : "")));
+  if (G.idx >= G.moves.length) for (let k = bad - 1; k >= 0; k--) out.push(sp(mvStr(G.fix[k][0], G.fix[k][2]), " mv-bad" + (k === bad - 1 ? " mv-cur" : "")));
   const h = out.join(" "); if (h !== SM.gh) { SM.gh = h; el.innerHTML = h; }
 }
 function macProvider(device, fallback) {   // GAN cubes need their MAC address for the encryption key
