@@ -109,7 +109,9 @@ header .more-btn{display:none}
 #cube3d{touch-action:none}
 .ev-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
 .ev-btn::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
-.ev-btn:disabled{opacity:.5;cursor:not-allowed}
+.ev-btn{white-space:nowrap}
+.ev-btn:disabled{opacity:1;cursor:default}
+.ev-btn:disabled::after{display:none}
 .ev-tabs button{flex:1}
 .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;align-content:start;min-height:246px}
 .ev-grid button{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:left;font-weight:500;min-height:42px}
@@ -131,6 +133,14 @@ header .more-btn{display:none}
 .sm-route .done{opacity:.3}
 .sm-route .cur{color:var(--accent);font-weight:600}
 .scramble .mv-done{opacity:.25}
+.scramble .mv-bad{color:var(--hold)}
+.scramble .mv-bad.mv-cur{color:var(--hold)}
+#catSeg[hidden]{display:none}
+.sm-more{display:none}
+.sm-acts{display:contents}
+.sm-menu{display:flex;flex-direction:column;gap:8px}
+.sm-menu .btn{min-height:44px;font-size:15px}
+.mb-seg,.mb-split{display:none}
 .scramble .mv-cur{color:var(--accent);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .smart-info{font-family:var(--f-num);font-size:13px;color:var(--muted);text-align:center;line-height:1.6;font-variant-numeric:tabular-nums}
 .smart-info b{color:var(--ink);font-weight:500}
@@ -477,7 +487,8 @@ body.solving .fade{opacity:0;pointer-events:none}
   .tabs{order:1;margin-right:auto}
   .tabs button{padding-inline:7px}
   header .more-btn{display:grid;order:2}
-  header>.ctrl{order:3;flex:1 1 150px;min-width:0}
+  header>.ctrl{order:3;flex:1 1 auto;min-width:0}
+  .sess-clock .label{display:none}
   header>.ctrl>.label{display:none}
   #evSel{min-width:0;flex:1}
   .sessbar{order:4}
@@ -518,6 +529,26 @@ body.solving .fade{opacity:0;pointer-events:none}
   .palette button{width:15px!important;height:15px!important}
   .palette.two{gap:4px!important}
   .app.tab-timer .mob-bar{order:1;flex:1;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;overflow:hidden}
+  /* smart cube on the phone: one small line on top of the timer, everything else in its menu; the split is in the card */
+  .app.cat-smart .smart-info{display:none}
+  .app.cat-smart .stage{min-height:0}
+  .app.cat-smart .smart-bar{position:absolute;top:0;left:0;right:0;margin:0;gap:4px;font-size:13px}
+  .smart-bar.is-on .sm-row{display:none}
+  .sm-more{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 12px;min-height:30px;font-size:13px;color:var(--muted)}
+  .sm-more i{width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+  .app.tab-timer .mob-bar.smart{pointer-events:auto;position:relative;padding:34px 10px 6px}
+  .mob-bar.smart .mb-seg{display:inline-flex;position:absolute;top:6px;left:8px;right:8px}
+  .mob-bar.smart .mb-seg button{flex:1}
+  .mob-bar.smart .mb-avgs{gap:4px}
+  .app.tab-timer .mob-bar.split{display:block}
+  .mob-bar.split .mb-delta,.mob-bar.split .mb-avgs{display:none}
+  .mob-bar.split .mb-split{display:block}
+  .mb-split p{margin:18px 4px;font-size:12.5px;color:var(--muted);text-align:center}
+  .mb-split table{width:100%;border-collapse:collapse;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:12.5px;line-height:1.38}
+  .mb-split th{font-family:var(--f-ui);font-size:10px;font-weight:400;color:var(--muted);text-align:right;padding:0;line-height:1.2}
+  .mb-split td{text-align:right;padding:0}
+  .mb-split td:first-child{text-align:left;font-family:var(--f-ui);font-size:11.5px;color:var(--muted)}
+  .mb-split .tot td{border-top:1px solid var(--line)}
   .mb-delta{display:flex;flex-direction:column;gap:2px;min-width:0}
   .mb-delta b{font-family:var(--f-num);font-size:calc(27px * var(--mbk,1));font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
   .mb-delta.up b{color:var(--hold)}
@@ -635,7 +666,7 @@ body.solving .fade{opacity:0;pointer-events:none}
       <button type="button" class="btn insp-x" id="inspX"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span data-i18n="cancelInsp">Cancel inspection</span></button>
     </section>
 
-    <div class="slot slot-c slot-bot fade" id="slot-B"><div class="mob-bar" id="mobBar"><div class="mb-delta" id="mbDelta"><b>–</b><span data-i18n="vsPrev">vs previous</span></div><div class="mb-avgs"><div><span>ao5</span><b id="mbA5">–</b></div><div><span>ao12</span><b id="mbA12">–</b></div></div></div></div>
+    <div class="slot slot-c slot-bot fade" id="slot-B"><div class="mob-bar" id="mobBar"><div class="seg mini-seg mb-seg" role="group" id="mbSeg" hidden><button type="button" data-v="avg" data-i18n="mbAvg">Averages</button><button type="button" data-v="split">CFOP</button></div><div class="mb-split" id="mbSplit"></div><div class="mb-delta" id="mbDelta"><b>–</b><span data-i18n="vsPrev">vs previous</span></div><div class="mb-avgs"><div><span>ao5</span><b id="mbA5">–</b></div><div><span>ao12</span><b id="mbA12">–</b></div></div></div></div>
   </main>
 
   <div class="col-side fade" id="colR"><div class="slot" id="slot-TR"></div><div class="slot slot-mid" id="slot-R"></div><div class="slot slot-bot" id="slot-BR"></div></div>
@@ -660,6 +691,9 @@ body.solving .fade{opacity:0;pointer-events:none}
     <div class="field"><div class="lbl"><span data-i18n="optHold">Hold time</span><small data-i18n="optHoldSub"></small></div>
       <select id="optHold"><option value="0">0 s</option><option value="150">0.15 s</option><option value="300">0.3 s</option><option value="550">0.55 s</option><option value="1000">1 s</option></select></div>
     <div class="field"><div class="lbl"><span data-i18n="optHide">Hide time while solving</span><small data-i18n="optHideSub"></small></div><input type="checkbox" class="switch" id="optHide"></div>
+    <h4 class="sec" data-i18n="smart">Smart cube</h4>
+    <div class="field"><div class="lbl"><span data-i18n="optMethod">Solving method</span><small data-i18n="optMethodSub"></small></div>
+      <select id="optMethod"><option value="auto" data-i18n="methodAuto">Detect</option><option value="cfop">CFOP</option><option value="roux">Roux</option></select></div>
     <h4 class="sec" data-i18n="session">Session</h4>
     <div class="field"><div class="lbl"><span data-i18n="optIdle">Time to end session automatically</span><small data-i18n="optIdleSub"></small></div>
       <span class="num-in"><input type="number" id="optIdle" min="0" max="1440" step="1" inputmode="numeric"><span data-i18n="minUnit">min</span></span></div>
@@ -707,6 +741,9 @@ body.solving .fade{opacity:0;pointer-events:none}
     <div class="ev-grid" id="evGrid"></div>
     <p class="ev-note" id="evNote" data-i18n="relNote" hidden></p>
   </form>
+</dialog>
+<dialog id="smMenu" aria-labelledby="smMenuT">
+  <form class="dlg" method="dialog"><h3 id="smMenuT"></h3><div class="sm-menu" id="smMenuB"></div></form>
 </dialog>
 <dialog id="smLogDlg" aria-labelledby="smLogTitle">
   <form class="dlg" method="dialog">
@@ -2146,8 +2183,14 @@ var min2phase = (function() {
 			var c = new CubieCube(), tg = new CubieCube(), ti = new CubieCube(), e = new CubieCube();
 			if (c.fromFacelet(fromF) == -1 || tg.fromFacelet(toF) == -1) return null;
 			ti.invFrom(tg); CubieCube.CornMult(ti, c, e); CubieCube.EdgeMult(ti, c, e);
-			var sol = new Search().solution(e.toFaceCube());
-			return /Error/.test(sol) ? null : sol.trim();
+			var fc = e.toFaceCube(), sol = new Search().solution(fc), end = Date.now() + 12, len = function(x) { return x.trim().split(/\s+/).length; };
+			if (/Error/.test(sol)) return null;
+			while (len(sol) > 1 && Date.now() < end) {       // a shorter one, while it takes only a moment
+				var b = new Search().solution(fc, len(sol) - 1, 400, 0);
+				if (/Error/.test(b) || !b.trim()) break;
+				sol = b;
+			}
+			return sol.trim();
 		},
 		initFull: function() {
 			PARTIAL_INIT_LEVEL = 0;
@@ -14758,7 +14801,7 @@ en: {
   genScr: "Generating scramble…", gen444: "Generating scramble… the first 4x4 one takes a few seconds", genMbf: "Generating {n} scrambles…", scrErr: "Couldn't generate a scramble for this event. Use New scramble to try again.",
   copyScr: "Copy scramble", newScr: "New scramble", time: "Time",
   stats: "Statistics", statPeriod: "Statistics period", allTime: "All-time", current: "Current", best: "Best",
-  vizLabel: "Scrambled state and progress", tabOff: "Official", tabUnoff: "Unofficial", tabRel: "Relays", relNote: "One time for all the puzzles, solved in any order, with a single inspection. Click a line of the scramble to see that puzzle.", stateAfter: "State after scramble", cubeOf: "cube 1 of {n}", loading: "Loading…", netAria: "Cube net after the scramble (green front, white top)", progress: "Progress",
+  vizLabel: "Scrambled state and progress", mbAvg: "Averages", optMethod: "Solving method", optMethodSub: "How the split of a smart cube solve is shown", methodAuto: "Detect", smNoSplit: "The split shows up after a solve with the smart cube", tabOff: "Official", tabUnoff: "Unofficial", tabRel: "Relays", relNote: "One time for all the puzzles, solved in any order, with a single inspection. Click a line of the scramble to see that puzzle.", stateAfter: "State after scramble", cubeOf: "cube 1 of {n}", loading: "Loading…", netAria: "Cube net after the scramble (green front, white top)", progress: "Progress",
   times: "Times", copyList: "Copy list",
   syncCloud: "Saved to your account", syncLocal: "Saved in this browser", syncErr: "Couldn't save to your account — saved in this browser", syncQuota: "Storage limit reached",
   nTimes: { one: "{n} time", other: "{n} times" },
@@ -14801,7 +14844,7 @@ pt: {
   genScr: "Gerando scramble…", gen444: "Gerando scramble… o primeiro de 4x4 leva alguns segundos", genMbf: "Gerando {n} scrambles…", scrErr: "Não consegui gerar o scramble desta modalidade. Use Novo scramble para tentar de novo.",
   copyScr: "Copiar scramble", newScr: "Novo scramble", time: "Tempo",
   stats: "Estatísticas", statPeriod: "Período das estatísticas", allTime: "Geral", current: "Atual", best: "Melhor",
-  vizLabel: "Estado embaralhado e evolução", tabOff: "Oficiais", tabUnoff: "Não oficiais", tabRel: "Relays", relNote: "Um tempo só para todos os puzzles, em qualquer ordem, com uma única inspeção. Clique numa linha do scramble para ver aquele puzzle.", stateAfter: "Estado após o scramble", cubeOf: "cubo 1 de {n}", loading: "Carregando…", netAria: "Planificação do cubo após o scramble (verde na frente, branco em cima)", progress: "Evolução",
+  vizLabel: "Estado embaralhado e evolução", mbAvg: "Médias", optMethod: "Método de resolução", optMethodSub: "Define a divisão de tempos das solves com o smart cube", methodAuto: "Detectar", smNoSplit: "A divisão aparece depois de uma solve com o smart cube", tabOff: "Oficiais", tabUnoff: "Não oficiais", tabRel: "Relays", relNote: "Um tempo só para todos os puzzles, em qualquer ordem, com uma única inspeção. Clique numa linha do scramble para ver aquele puzzle.", stateAfter: "Estado após o scramble", cubeOf: "cubo 1 de {n}", loading: "Carregando…", netAria: "Planificação do cubo após o scramble (verde na frente, branco em cima)", progress: "Evolução",
   times: "Tempos", copyList: "Copiar lista",
   syncCloud: "Salvo na sua conta", syncLocal: "Salvo neste navegador", syncErr: "Falha ao salvar na conta — salvo neste navegador", syncQuota: "Limite de armazenamento atingido",
   nTimes: { one: "{n} tempo", other: "{n} tempos" },
@@ -14844,7 +14887,7 @@ es: {
   genScr: "Generando scramble…", gen444: "Generando scramble… el primero de 4x4 tarda unos segundos", genMbf: "Generando {n} scrambles…", scrErr: "No se pudo generar el scramble de esta modalidad. Usa Nuevo scramble para intentarlo de nuevo.",
   copyScr: "Copiar scramble", newScr: "Nuevo scramble", time: "Tiempo",
   stats: "Estadísticas", statPeriod: "Periodo de las estadísticas", allTime: "Histórico", current: "Actual", best: "Mejor",
-  vizLabel: "Estado mezclado y evolución", tabOff: "Oficiales", tabUnoff: "No oficiales", tabRel: "Relays", relNote: "Un solo tiempo para todos los puzzles, en cualquier orden, con una única inspección. Haz clic en una línea del scramble para ver ese puzzle.", stateAfter: "Estado tras el scramble", cubeOf: "cubo 1 de {n}", loading: "Cargando…", netAria: "Desarrollo del cubo tras el scramble (verde al frente, blanco arriba)", progress: "Evolución",
+  vizLabel: "Estado mezclado y evolución", mbAvg: "Medias", optMethod: "Método de resolución", optMethodSub: "Define la división de tiempos de los solves con smart cube", methodAuto: "Detectar", smNoSplit: "La división aparece después de un solve con el smart cube", tabOff: "Oficiales", tabUnoff: "No oficiales", tabRel: "Relays", relNote: "Un solo tiempo para todos los puzzles, en cualquier orden, con una única inspección. Haz clic en una línea del scramble para ver ese puzzle.", stateAfter: "Estado tras el scramble", cubeOf: "cubo 1 de {n}", loading: "Cargando…", netAria: "Desarrollo del cubo tras el scramble (verde al frente, blanco arriba)", progress: "Evolución",
   times: "Tiempos", copyList: "Copiar lista",
   syncCloud: "Guardado en tu cuenta", syncLocal: "Guardado en este navegador", syncErr: "No se pudo guardar en tu cuenta — guardado en este navegador", syncQuota: "Límite de almacenamiento alcanzado",
   nTimes: { one: "{n} tiempo", other: "{n} tiempos" },
@@ -14887,7 +14930,7 @@ fr: {
   genScr: "Génération du mélange…", gen444: "Génération du mélange… le premier 4x4 prend quelques secondes", genMbf: "Génération de {n} mélanges…", scrErr: "Impossible de générer un mélange pour cette épreuve. Utilisez Nouveau mélange pour réessayer.",
   copyScr: "Copier le mélange", newScr: "Nouveau mélange", time: "Temps",
   stats: "Statistiques", statPeriod: "Période des statistiques", allTime: "Global", current: "Actuel", best: "Meilleur",
-  vizLabel: "État mélangé et progression", tabOff: "Officielles", tabUnoff: "Non officielles", tabRel: "Relais", relNote: "Un seul temps pour tous les puzzles, dans n'importe quel ordre, avec une seule inspection. Cliquez sur une ligne du mélange pour voir ce puzzle.", stateAfter: "État après le mélange", cubeOf: "cube 1 sur {n}", loading: "Chargement…", netAria: "Patron du cube après le mélange (vert devant, blanc dessus)", progress: "Progression",
+  vizLabel: "État mélangé et progression", mbAvg: "Moyennes", optMethod: "Méthode de résolution", optMethodSub: "Définit le découpage des solves au smart cube", methodAuto: "Détecter", smNoSplit: "Le découpage apparaît après un solve au smart cube", tabOff: "Officielles", tabUnoff: "Non officielles", tabRel: "Relais", relNote: "Un seul temps pour tous les puzzles, dans n'importe quel ordre, avec une seule inspection. Cliquez sur une ligne du mélange pour voir ce puzzle.", stateAfter: "État après le mélange", cubeOf: "cube 1 sur {n}", loading: "Chargement…", netAria: "Patron du cube après le mélange (vert devant, blanc dessus)", progress: "Progression",
   times: "Temps", copyList: "Copier la liste",
   syncCloud: "Enregistré dans votre compte", syncLocal: "Enregistré dans ce navigateur", syncErr: "Échec de l’enregistrement dans votre compte — enregistré dans ce navigateur", syncQuota: "Limite de stockage atteinte",
   nTimes: { one: "{n} temps", other: "{n} temps" },
@@ -14930,7 +14973,7 @@ de: {
   genScr: "Scramble wird erzeugt…", gen444: "Scramble wird erzeugt… der erste 4x4 dauert ein paar Sekunden", genMbf: "{n} Scrambles werden erzeugt…", scrErr: "Für diese Disziplin konnte kein Scramble erzeugt werden. Mit Neuer Scramble erneut versuchen.",
   copyScr: "Scramble kopieren", newScr: "Neuer Scramble", time: "Zeit",
   stats: "Statistiken", statPeriod: "Zeitraum der Statistiken", allTime: "Gesamt", current: "Aktuell", best: "Bestwert",
-  vizLabel: "Verdrehter Zustand und Verlauf", tabOff: "Offiziell", tabUnoff: "Inoffiziell", tabRel: "Relays", relNote: "Eine Zeit für alle Puzzles, in beliebiger Reihenfolge, mit einer einzigen Inspektion. Klicke auf eine Zeile des Scrambles, um dieses Puzzle zu sehen.", stateAfter: "Zustand nach dem Scramble", cubeOf: "Würfel 1 von {n}", loading: "Wird geladen…", netAria: "Würfelnetz nach dem Scramble (Grün vorne, Weiß oben)", progress: "Verlauf",
+  vizLabel: "Verdrehter Zustand und Verlauf", mbAvg: "Schnitte", optMethod: "Lösungsmethode", optMethodSub: "Bestimmt die Zwischenzeiten der Smart-Cube-Solves", methodAuto: "Erkennen", smNoSplit: "Die Zwischenzeiten erscheinen nach einem Solve mit dem Smart Cube", tabOff: "Offiziell", tabUnoff: "Inoffiziell", tabRel: "Relays", relNote: "Eine Zeit für alle Puzzles, in beliebiger Reihenfolge, mit einer einzigen Inspektion. Klicke auf eine Zeile des Scrambles, um dieses Puzzle zu sehen.", stateAfter: "Zustand nach dem Scramble", cubeOf: "Würfel 1 von {n}", loading: "Wird geladen…", netAria: "Würfelnetz nach dem Scramble (Grün vorne, Weiß oben)", progress: "Verlauf",
   times: "Zeiten", copyList: "Liste kopieren",
   syncCloud: "In deinem Konto gespeichert", syncLocal: "In diesem Browser gespeichert", syncErr: "Speichern im Konto fehlgeschlagen — in diesem Browser gespeichert", syncQuota: "Speicherlimit erreicht",
   nTimes: { one: "{n} Zeit", other: "{n} Zeiten" },
@@ -14973,7 +15016,7 @@ it: {
   genScr: "Generazione scramble…", gen444: "Generazione scramble… il primo 4x4 richiede qualche secondo", genMbf: "Generazione di {n} scramble…", scrErr: "Impossibile generare lo scramble per questa categoria. Usa Nuovo scramble per riprovare.",
   copyScr: "Copia scramble", newScr: "Nuovo scramble", time: "Tempo",
   stats: "Statistiche", statPeriod: "Periodo delle statistiche", allTime: "Totale", current: "Attuale", best: "Migliore",
-  vizLabel: "Stato mescolato e andamento", tabOff: "Ufficiali", tabUnoff: "Non ufficiali", tabRel: "Relay", relNote: "Un solo tempo per tutti i puzzle, in qualsiasi ordine, con una sola ispezione. Clicca su una riga dello scramble per vedere quel puzzle.", stateAfter: "Stato dopo lo scramble", cubeOf: "cubo 1 di {n}", loading: "Caricamento…", netAria: "Sviluppo del cubo dopo lo scramble (verde davanti, bianco sopra)", progress: "Andamento",
+  vizLabel: "Stato mescolato e andamento", mbAvg: "Medie", optMethod: "Metodo di risoluzione", optMethodSub: "Definisce la suddivisione dei solve con lo smart cube", methodAuto: "Rileva", smNoSplit: "La suddivisione appare dopo un solve con lo smart cube", tabOff: "Ufficiali", tabUnoff: "Non ufficiali", tabRel: "Relay", relNote: "Un solo tempo per tutti i puzzle, in qualsiasi ordine, con una sola ispezione. Clicca su una riga dello scramble per vedere quel puzzle.", stateAfter: "Stato dopo lo scramble", cubeOf: "cubo 1 di {n}", loading: "Caricamento…", netAria: "Sviluppo del cubo dopo lo scramble (verde davanti, bianco sopra)", progress: "Andamento",
   times: "Tempi", copyList: "Copia elenco",
   syncCloud: "Salvato nel tuo account", syncLocal: "Salvato in questo browser", syncErr: "Salvataggio nell’account non riuscito — salvato in questo browser", syncQuota: "Limite di archiviazione raggiunto",
   nTimes: { one: "{n} tempo", other: "{n} tempi" },
@@ -15016,7 +15059,7 @@ ru: {
   genScr: "Генерация скрамбла…", gen444: "Генерация скрамбла… первый 4x4 занимает несколько секунд", genMbf: "Генерация скрамблов: {n}…", scrErr: "Не удалось сгенерировать скрамбл для этой дисциплины. Нажмите «Новый скрамбл», чтобы попробовать снова.",
   copyScr: "Копировать скрамбл", newScr: "Новый скрамбл", time: "Время",
   stats: "Статистика", statPeriod: "Период статистики", allTime: "За всё время", current: "Текущее", best: "Лучшее",
-  vizLabel: "Состояние после скрамбла и прогресс", tabOff: "Официальные", tabUnoff: "Неофициальные", tabRel: "Эстафеты", relNote: "Одно время на все головоломки, в любом порядке, с одной инспекцией. Нажмите на строку скрамбла, чтобы увидеть эту головоломку.", stateAfter: "Состояние после скрамбла", cubeOf: "кубик 1 из {n}", loading: "Загрузка…", netAria: "Развёртка кубика после скрамбла (зелёный спереди, белый сверху)", progress: "Прогресс",
+  vizLabel: "Состояние после скрамбла и прогресс", mbAvg: "Средние", optMethod: "Метод сборки", optMethodSub: "Определяет разбивку сборок на умном кубе", methodAuto: "Определять", smNoSplit: "Разбивка появится после сборки на умном кубе", tabOff: "Официальные", tabUnoff: "Неофициальные", tabRel: "Эстафеты", relNote: "Одно время на все головоломки, в любом порядке, с одной инспекцией. Нажмите на строку скрамбла, чтобы увидеть эту головоломку.", stateAfter: "Состояние после скрамбла", cubeOf: "кубик 1 из {n}", loading: "Загрузка…", netAria: "Развёртка кубика после скрамбла (зелёный спереди, белый сверху)", progress: "Прогресс",
   times: "Результаты", copyList: "Копировать список",
   syncCloud: "Сохранено в аккаунте", syncLocal: "Сохранено в этом браузере", syncErr: "Не удалось сохранить в аккаунте — сохранено в этом браузере", syncQuota: "Достигнут лимит хранилища",
   nTimes: { one: "{n} результат", few: "{n} результата", many: "{n} результатов", other: "{n} результата" },
@@ -15059,7 +15102,7 @@ ja: {
   genScr: "スクランブルを生成中…", gen444: "スクランブルを生成中…最初の4x4は数秒かかります", genMbf: "スクランブルを{n}個生成中…", scrErr: "この種目のスクランブルを生成できませんでした。「新しいスクランブル」で再試行してください。",
   copyScr: "スクランブルをコピー", newScr: "新しいスクランブル", time: "タイム",
   stats: "統計", statPeriod: "統計の期間", allTime: "全期間", current: "現在", best: "ベスト",
-  vizLabel: "スクランブル後の状態と推移", tabOff: "公式", tabUnoff: "非公式", tabRel: "リレー", relNote: "すべてのパズルを好きな順で解き、タイムは1つ、インスペクションも1回です。スクランブルの行をクリックするとそのパズルを表示します。", stateAfter: "スクランブル後の状態", cubeOf: "キューブ 1 / {n}", loading: "読み込み中…", netAria: "スクランブル後のキューブ展開図（緑が前、白が上）", progress: "推移",
+  vizLabel: "スクランブル後の状態と推移", mbAvg: "平均", optMethod: "解法", optMethodSub: "スマートキューブのソルブの分割表示に使います", methodAuto: "自動判定", smNoSplit: "スマートキューブでソルブすると分割が表示されます", tabOff: "公式", tabUnoff: "非公式", tabRel: "リレー", relNote: "すべてのパズルを好きな順で解き、タイムは1つ、インスペクションも1回です。スクランブルの行をクリックするとそのパズルを表示します。", stateAfter: "スクランブル後の状態", cubeOf: "キューブ 1 / {n}", loading: "読み込み中…", netAria: "スクランブル後のキューブ展開図（緑が前、白が上）", progress: "推移",
   times: "タイム", copyList: "リストをコピー",
   syncCloud: "アカウントに保存済み", syncLocal: "このブラウザに保存済み", syncErr: "アカウントに保存できませんでした — このブラウザに保存済み", syncQuota: "保存容量の上限に達しました",
   nTimes: { other: "{n}件" },
@@ -15102,7 +15145,7 @@ zh: {
   genScr: "正在生成打乱…", gen444: "正在生成打乱…第一个 4x4 需要几秒", genMbf: "正在生成 {n} 个打乱…", scrErr: "无法生成该项目的打乱。点“新打乱”重试。",
   copyScr: "复制打乱", newScr: "新打乱", time: "成绩",
   stats: "统计", statPeriod: "统计范围", allTime: "全部", current: "当前", best: "最佳",
-  vizLabel: "打乱后状态与趋势", tabOff: "官方", tabUnoff: "非官方", tabRel: "连拧", relNote: "所有魔方合计一个成绩，顺序不限，只观察一次。点击打乱中的一行可查看对应的魔方。", stateAfter: "打乱后的状态", cubeOf: "第 1 个，共 {n} 个", loading: "加载中…", netAria: "打乱后的魔方展开图（绿色朝前，白色朝上）", progress: "趋势",
+  vizLabel: "打乱后状态与趋势", mbAvg: "平均", optMethod: "还原方法", optMethodSub: "决定智能魔方成绩的分段方式", methodAuto: "自动识别", smNoSplit: "用智能魔方还原后显示分段", tabOff: "官方", tabUnoff: "非官方", tabRel: "连拧", relNote: "所有魔方合计一个成绩，顺序不限，只观察一次。点击打乱中的一行可查看对应的魔方。", stateAfter: "打乱后的状态", cubeOf: "第 1 个，共 {n} 个", loading: "加载中…", netAria: "打乱后的魔方展开图（绿色朝前，白色朝上）", progress: "趋势",
   times: "成绩", copyList: "复制列表",
   syncCloud: "已保存到你的账户", syncLocal: "已保存在此浏览器", syncErr: "无法保存到账户 — 已保存在此浏览器", syncQuota: "已达到存储上限",
   nTimes: { other: "{n} 条成绩" },
@@ -15145,7 +15188,7 @@ ko: {
   genScr: "스크램블 생성 중…", gen444: "스크램블 생성 중… 첫 4x4는 몇 초 걸립니다", genMbf: "스크램블 {n}개 생성 중…", scrErr: "이 종목의 스크램블을 만들지 못했습니다. 새 스크램블로 다시 시도하세요.",
   copyScr: "스크램블 복사", newScr: "새 스크램블", time: "기록",
   stats: "통계", statPeriod: "통계 기간", allTime: "전체", current: "현재", best: "최고",
-  vizLabel: "스크램블 상태와 추이", tabOff: "공식", tabUnoff: "비공식", tabRel: "릴레이", relNote: "모든 퍼즐을 원하는 순서로 풀고 기록은 하나, 인스펙션도 한 번입니다. 스크램블 줄을 클릭하면 해당 퍼즐이 표시됩니다.", stateAfter: "스크램블 후 상태", cubeOf: "큐브 1 / {n}", loading: "불러오는 중…", netAria: "스크램블 후 큐브 전개도 (초록 앞, 흰색 위)", progress: "추이",
+  vizLabel: "스크램블 상태와 추이", mbAvg: "평균", optMethod: "해법", optMethodSub: "스마트 큐브 솔브의 구간 표시 방식", methodAuto: "자동 감지", smNoSplit: "스마트 큐브로 솔브하면 구간이 표시됩니다", tabOff: "공식", tabUnoff: "비공식", tabRel: "릴레이", relNote: "모든 퍼즐을 원하는 순서로 풀고 기록은 하나, 인스펙션도 한 번입니다. 스크램블 줄을 클릭하면 해당 퍼즐이 표시됩니다.", stateAfter: "스크램블 후 상태", cubeOf: "큐브 1 / {n}", loading: "불러오는 중…", netAria: "스크램블 후 큐브 전개도 (초록 앞, 흰색 위)", progress: "추이",
   times: "기록", copyList: "목록 복사",
   syncCloud: "계정에 저장됨", syncLocal: "이 브라우저에 저장됨", syncErr: "계정에 저장하지 못했습니다 — 이 브라우저에 저장됨", syncQuota: "저장 용량 한도에 도달했습니다",
   nTimes: { other: "기록 {n}개" },
@@ -15249,12 +15292,13 @@ function normLayout(l) {           // one tool per slot; invalid or clashing slo
   for (const k of PANELS) if (!slot[k]) { let sl = DEF_SLOT[k]; if (used.has(sl) || !avail.includes(sl)) sl = avail.find(x => !used.has(x)); slot[k] = sl; used.add(sl); }
   return { slot, listSide: l && l.listSide === "L" ? "L" : "R", scr };
 }
-const DEF_SETTINGS = { insp: false, hold: 300, hide: false, mode: "timer", viz: "2d", ev: "333", mbfN: 2, statView: "all", idleMin: 5, lang: "en", size: "m", voiceG: "f", chartView: "all", histView: "all", voice: false, avgShow: "off", avgN: 5, dec: 3 };
+const DEF_SETTINGS = { insp: false, hold: 300, hide: false, mode: "timer", viz: "2d", mbView: "avg", smMethod: "auto", ev: "333", mbfN: 2, statView: "all", idleMin: 5, lang: "en", size: "m", voiceG: "f", chartView: "all", histView: "all", voice: false, avgShow: "off", avgN: 5, dec: 3 };
 const CATS = [{ id: "normal", name: "Normal practice" }, { id: "slow", name: "Slow solving" }, { id: "smart", name: "Smart cube" }];
 const CAT_IDS = CATS.map(c => c.id);
 const CAT_NAME = Object.fromEntries(CATS.map(c => [c.id, c.name]));
 const catName = id => t(id);
 const evName = () => EV_NAME[S.settings.ev];
+const evLabel = () => S.cs ? `${evName()} (${catName(S.cur)})` : evName();
 let S = {
   sessions: CATS.map(c => Object.assign({}, c)),
   cur: "normal",
@@ -15820,8 +15864,22 @@ function smGuide() {                // guidance for the current scramble, from w
   SM.G = { scr: s.moves, target: s.state, moves, idx: 0, rem: moves.length ? mvAmt(moves[0]) : 0, fix: [], custom };
   if (SM.f === s.state) smScrambled(); else renderSmart();
 }
-function smReroute(G) {
-  G.moves = (min2phase.route(SM.f, G.target) || "").split(/\s+/).filter(Boolean);
+const FIX_MAX = 4;                  // wrong turns shown in red; one more and the scramble is worked out again from here
+function mergeTurns(ms) {           // R R' → nothing, also across the opposite face: R L R' → L
+  const out = [];
+  ms.forEach(m => {
+    const f = mvFace(m), a = mvAmt(m), n = out.length;
+    const k = n && out[n - 1][0] === f ? n - 1 : n > 1 && out[n - 1][0] % 3 === f % 3 && out[n - 2][0] === f ? n - 2 : -1;
+    if (k < 0) out.push([f, a]); else { out[k][1] = (out[k][1] + a) % 4; if (!out[k][1]) out.splice(k, 1); }
+  });
+  return out.map(([f, a]) => mvStr(f, a));
+}
+function smReroute(G) {             // the shorter of: undo what went wrong and go on, or a new path from the current state
+  const cur = G.idx < G.moves.length ? [mvStr(mvFace(G.moves[G.idx]), G.rem), ...G.moves.slice(G.idx + 1)] : [];
+  const back = mergeTurns([...G.fix.slice().reverse().map(([f, a]) => mvStr(f, a)), ...cur]);
+  const r = min2phase.route(SM.f, G.target), found = r == null ? null : r.split(/\s+/).filter(Boolean);
+  const ok = back.length && min2phase.applyMoves(SM.f, back.join(" ")) === G.target;
+  G.moves = found && (!ok || found.length < back.length) ? found : ok ? back : [];
   G.idx = 0; G.rem = G.moves.length ? mvAmt(G.moves[0]) : 0; G.fix = []; G.custom = true;
 }
 function smScrambled() {            // the cube matches the scramble: WCA inspection starts, the first turn starts the timer
@@ -15843,14 +15901,21 @@ function smMove(m, ts, nf) {
   if (st !== "idle") return;
   const G = SM.G; if (!G) { renderSmart(); return; }
   const f = mvFace(m), a = mvAmt(m);
+  const next = () => { G.idx++; G.rem = G.idx < G.moves.length ? mvAmt(G.moves[G.idx]) : 0; };
+  const wrong = () => G.fix.push([f, (4 - a) % 4]);
   if (G.fix.length) {               // undoing a wrong turn
     const top = G.fix[G.fix.length - 1];
-    if (top[0] === f) { top[1] = (top[1] - a + 4) % 4; if (!top[1]) G.fix.pop(); } else G.fix.push([f, (4 - a) % 4]);
-  } else if (G.idx < G.moves.length && mvFace(G.moves[G.idx]) === f) {
-    G.rem = (G.rem - a + 4) % 4;     // R2 can be done as R R or R' R'
-    if (!G.rem) { G.idx++; G.rem = G.idx < G.moves.length ? mvAmt(G.moves[G.idx]) : 0; }
-  } else G.fix.push([f, (4 - a) % 4]);
-  if (G.fix.length > 2 || (!G.fix.length && G.idx >= G.moves.length && SM.f !== G.target)) smReroute(G);   // too far off: a fresh path
+    if (top[0] === f) { top[1] = (top[1] - a + 4) % 4; if (!top[1]) G.fix.pop(); } else wrong();
+  } else if (G.idx < G.moves.length) {
+    const c = G.moves[G.idx], n = G.moves[G.idx + 1];
+    if (n && mvFace(c) !== f && mvFace(n) === f && f % 3 === mvFace(c) % 3 && G.rem === mvAmt(c)) {   // U D' may be done as D' U
+      G.moves[G.idx] = n; G.moves[G.idx + 1] = c; G.rem = mvAmt(n);
+    }
+    const w = G.moves[G.idx];
+    if (mvFace(w) !== f || (mvAmt(w) !== 2 && a !== G.rem)) wrong();
+    else { G.rem = (G.rem - a + 4) % 4; if (!G.rem) next(); }                                         // R2 can be done as R R or R' R'
+  } else wrong();
+  if (G.fix.length > FIX_MAX || (!G.fix.length && G.idx >= G.moves.length && SM.f !== G.target)) smReroute(G);
   if (SM.f === G.target) smScrambled(); else renderSmart();
 }
 function smRecord(m, ts) {
@@ -15943,10 +16008,59 @@ function smAttach(x) {              // moves, their times (delta-coded) and the 
   // as the solver saw them: slice moves, cube rotations (gyroscope) and, per token, how many reported turns it covers
   if (R.v) { x.sm.v = R.v.join(" "); x.sm.vc = R.vc.map(c => Math.min(35, c).toString(36)).join(""); }
 }
+/* Roux steps of a recorded solve, found by replaying it. Slice moves shift the blocks against the centers, so a block
+   counts as built at any of the 4 turns k about its axis: LAY[s][d][k] says where its stickers are then. */
+const RX = (() => {
+  let T = null;
+  const turn = (i, face, k) => {      // where facelet i goes when its layer `face` makes k quarter turns
+    let p = FPOS[i], n = FNORM[i / 9 | 0]; const ax = FNORM[face];
+    if (p[0] * ax[0] + p[1] * ax[1] + p[2] * ax[2] !== 1) return i;
+    const M = m3rot(ax, -Math.PI / 2 * k), q = m3vec(M, p).map(Math.round), w = m3vec(M, n).map(Math.round), f = FNORM.findIndex(v => v.every((c, j) => c === w[j]));
+    for (let j = f * 9; j < f * 9 + 9; j++) if (FPOS[j].every((c, x) => c === q[x])) return j;
+    return i;
+  };
+  const build = () => {
+    T = { block: [], corner: [] };
+    for (let s = 0; s < 6; s++) for (let d = 0; d < 6; d++) if (d % 3 !== s % 3) for (let k = 0; k < 4; k++) {
+      const u = (d + 3) % 6, o = (s + 3) % 6, blk = [], cor = [[], [], [], []];
+      for (let i = 0; i < 54; i++) {
+        if (nzOf(i) < 2) continue;                                              // centers
+        if (dotN(i, s) === 1 && dotN(i, u) !== 1) blk.push([turn(i, s, k), i]);
+        if (nzOf(i) === 3) for (let a = 0; a < 4; a++) { let j = turn(i, u, a); j = turn(j, s, k); if (j === turn(i, u, a)) j = turn(j, o, (4 - k) % 4); cor[a].push([j, i]); }
+      }
+      T.block.push({ s, d, k, l: blk }); T.corner.push({ s, d, k, l: cor });
+    }
+  };
+  const fits = (f, l) => { for (const [j, i] of l) if (f[j] !== "URFDLB"[i / 9 | 0]) return false; return true; };
+  const cache = new WeakMap();
+  return x => {                       // [first block, second block, CMLL, all] as turn indexes, or null
+    if (cache.has(x)) return cache.get(x);
+    if (!T) build();
+    let f = min2phase.fromScramble(x.s || ""), fb = null, sb = null, cm = null, B = null; const mv = x.sm.m.split(" ");
+    for (let i = 0; i < mv.length && f; i++) {
+      f = min2phase.applyMoves(f, mv[i]);
+      if (sb == null) {
+        const got = T.block.filter(b => fits(f, b.l));
+        if (got.length && fb == null) fb = i;
+        for (const a of got) { const b = got.find(q => q.s === (a.s + 3) % 6 && q.d === a.d && q.k === (4 - a.k) % 4); if (b) { sb = i; B = a; break; } }
+      }
+      if (sb != null && cm == null) for (const c of T.corner) if (c.s % 3 === B.s % 3 && c.d === B.d && c.l.some(l => fits(f, l))) { cm = i; break; }
+    }
+    const r = f === SOLVED_F && sb != null && cm != null ? [fb, sb, cm, mv.length - 1] : null;
+    cache.set(x, r); return r;
+  };
+})();
+function smMethod(x) {              // which method the split uses: the setting, or what the solve looks like
+  const want = S.settings.smMethod, r = RX(x);
+  if (want === "cfop" || !r) return "CFOP";
+  if (want === "roux") return "Roux";
+  const ph = x.sm.ph || [];          // CFOP has the cross before F2L ends, Roux leaves two of its edges for the last step
+  return ph[1] == null || (r[1] < ph[1] && !(ph[0] != null && ph[0] <= r[1])) ? "Roux" : "CFOP";
+}
 function smTimes(sm) { let a = 0; return sm.t.split(",").map(v => (a += parseInt(v, 36) || 0)); }
 function smSummary(x) {             // what a recorded solve shows: face turns, TPS and the four phases
-  const sm = x.sm, mv = sm.m.split(" "), T = smTimes(sm), n = htm(mv).length, ph = sm.ph || [];
-  const names = [t("smCross"), "F2L", "OLL", "PLL"], rows = [];
+  const sm = x.sm, mv = sm.m.split(" "), T = smTimes(sm), n = htm(mv).length, method = smMethod(x), ph = method === "Roux" ? RX(x) : sm.ph || [];
+  const names = method === "Roux" ? ["FB", "SB", "CMLL", "LSE"] : [t("smCross"), "F2L", "OLL", "PLL"], rows = [];
   let vt = sm.v ? sm.v.split(" ") : null; const vi = [];   // vi[j]: the token that holds reported turn j
   if (vt) {
     const vc = sm.vc ? Array.from(sm.vc, ch => parseInt(ch, 36)) : vt.map(m => isRot(m) ? 0 : 1);
@@ -15967,7 +16081,7 @@ function smSummary(x) {             // what a recorded solve shows: face turns, 
     }
   }
   const all = vt ? cut(0) : htm(mv), nn = vt ? turns(all) : n;            // slice turn metric: M, E, S and r are one, U D' is two
-  return { n: nn, tps: x.t > 0 ? nn / (x.t / 1000) : 0, rows, all: all.join(" ") };
+  return { method, n: nn, tps: x.t > 0 ? nn / (x.t / 1000) : 0, rows, all: all.join(" ") };
 }
 function renderSmartInfo() {
   const list = evSolves(), l = list[list.length - 1], el = $("smartInfo");
@@ -16001,24 +16115,24 @@ function renderSmart() {
     : `<button type="button" class="btn sm-b accent" data-sm="on"${SM.status === "connecting" ? " disabled" : ""}>${esc(t("smConnect"))}</button><button type="button" class="sm-all" data-sm="all"${SM.status === "connecting" ? " disabled" : ""}>${esc(t("smAll"))}</button>`;
   let msg = "";
   if (!ok3) msg = esc(t("smOnly333"));
-  else if (SM.status === "on" && !SM.f) msg = esc(t("smSyncing"));
-  else if (SM.status === "on") {
-    const G = SM.G;
-    if (st === "insp") msg = esc(t("smInspGo"));
-    else if (SM.armed) msg = esc(t("smScrambled"));
-    else if (G && G.fix.length) msg = `${esc(t("smUndo"))} <b class="bad">${G.fix.slice().reverse().map(([f, a]) => mvStr(f, a)).join(" ")}</b>`;
-    else if (G && G.idx < G.moves.length) {
-      msg = `${esc(t("smDo"))} <b>${mvStr(mvFace(G.moves[G.idx]), G.rem)}</b>`;
-      if (G.custom) msg += `<div class="sm-route"><span class="sm-rl">${esc(t("smRoute"))}</span> ${G.moves.map((m, i) => `<span class="${i < G.idx ? "done" : i === G.idx ? "cur" : ""}">${m}</span>`).join(" ")}</div>`;
-    }
-  }
+  else if (SM.status === "on" && !SM.f) msg = esc(t("smSyncing"));       // what to turn next is shown in the scramble itself
   const logB = SM.log.length ? `<button type="button" class="sm-all" data-sm="log">${esc(t("smLog"))}</button>` : "";
-  bar.innerHTML = `<div class="sm-row"><span class="sm-dot ${dot}"></span><span>${who}</span>${btn}${logB}</div>${msg ? `<div class="sm-msg">${msg}</div>` : ""}`;
+  const more = SM.status === "on" ? `<button type="button" class="sm-more" data-sm="menu" aria-label="${esc(t("smart"))}"><span class="sm-dot on"></span>${SM.batt != null ? SM.batt + "%" : ""}<i></i></button>` : "";
+  bar.classList.toggle("is-on", SM.status === "on");
+  const html = `${more}<div class="sm-row"><span class="sm-dot ${dot}"></span><span>${who}</span><span class="sm-acts">${btn}${logB}</span></div>${msg ? `<div class="sm-msg">${msg}</div>` : ""}`;
+  if (html !== SM.html) { SM.html = html; bar.innerHTML = html; if ($("smMenu").open) smMenuFill(); }
   markGuide();
 }
-function markGuide() {              // the scramble text: turns done fade, the next one is underlined
-  const G = smartMode() ? SM.G : null, spans = $("scr").querySelectorAll(".mv");
-  spans.forEach((sp, i) => { sp.classList.toggle("mv-done", !!G && !G.custom && i < G.idx); sp.classList.toggle("mv-cur", !!G && !G.custom && !G.fix.length && i === G.idx); });
+function markGuide() {              // the scramble box is the guide: turns done fade, the next one is marked, turns that fix a mistake are red
+  const G = smartMode() ? SM.G : null, el = $("scr"), s = curScr();
+  if (!G) { if (SM.gh && s) el.innerHTML = mvSpans(s.moves); SM.gh = ""; return; }
+  const sp = (m, c) => `<span class="mv${c}">${m}</span>`, out = [], bad = G.fix.length;
+  G.moves.forEach((m, i) => {
+    if (i === G.idx) for (let k = bad - 1; k >= 0; k--) out.push(sp(mvStr(G.fix[k][0], G.fix[k][1]), " mv-bad" + (k === bad - 1 ? " mv-cur" : "")));
+    out.push(i < G.idx ? sp(m, " mv-done") : i === G.idx ? sp(mvStr(mvFace(m), G.rem), bad ? "" : " mv-cur") : sp(m, ""));
+  });
+  if (G.idx >= G.moves.length) for (let k = bad - 1; k >= 0; k--) out.push(sp(mvStr(G.fix[k][0], G.fix[k][1]), " mv-bad" + (k === bad - 1 ? " mv-cur" : "")));
+  const h = out.join(" "); if (h !== SM.gh) { SM.gh = h; el.innerHTML = h; }
 }
 function macProvider(device, fallback) {   // GAN cubes need their MAC address for the encryption key
   const saved = (S.settings.smMac || {})[device.name || ""];
@@ -16094,9 +16208,20 @@ function smStatus(f) {               // a full state from the cube (on connectin
   const G = SM.G;
   if (st === "idle" && G) { if (f === G.target) smScrambled(); else { smReroute(G); renderSmart(); } } else renderSmart();
 }
-$("smartBar").addEventListener("click", async e => {
-  const b = e.target.closest("button[data-sm]"); if (!b) return; b.blur();
+function smMenuFill() {             // phone: the cube's buttons live in a small menu instead of on the timer
+  const src = $("smartBar").querySelector(".sm-acts");
+  if (SM.status !== "on" || !src) { $("smMenu").close(); return; }
+  $("smMenuT").textContent = SM.name + (SM.batt != null ? ` · ${SM.batt}%` : ""); $("smMenuB").innerHTML = src.innerHTML;
+}
+$("smMenu").addEventListener("click", e => {
+  if (e.target === $("smMenu")) { $("smMenu").close(); return; }
+  const b = e.target.closest("button[data-sm]"); if (b) { $("smMenu").close(); smAct(b); }
+});
+$("smartBar").addEventListener("click", e => { const b = e.target.closest("button[data-sm]"); if (b) smAct(b); });
+async function smAct(b) {
+  b.blur();
   if (b.dataset.sm === "on") smConnect();
+  else if (b.dataset.sm === "menu") { smMenuFill(); $("smMenu").showModal(); }
   else if (b.dataset.sm === "all") { globalThis.__cubeAll = true; try { await smConnect(); } finally { globalThis.__cubeAll = false; } }   // the cube is missing from the list: show every Bluetooth device
   else if (b.dataset.sm === "cal") c3Calibrate(true);
   else if (b.dataset.sm === "log") { $("smLogTxt").textContent = SM.log.join("\n"); $("smLogDlg").showModal(); }
@@ -16105,7 +16230,7 @@ $("smartBar").addEventListener("click", async e => {
     try { await SM.conn.commands.sync(); } catch (er) {}
     SM.f = SOLVED_F; SM.nextF = null; c3Set(SOLVED_F); SM.G = null; SM.armed = false; smGuide();
   }
-});
+}
 
 $("smLogCopy").onclick = async () => { try { await navigator.clipboard.writeText(SM.log.join("\n")); toast(t("copied")); } catch (e) { const r = document.createRange(); r.selectNodeContents($("smLogTxt")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); } };
 
@@ -16165,7 +16290,7 @@ $("scr").addEventListener("click", e => {   // relays and multi-blind: a tap on 
   V3.k = +li.dataset.k; $("scr").querySelectorAll("li").forEach(x => x.classList.toggle("on", x === li)); renderPreview(S.settings.ev, s);
 });
 $("scr").addEventListener("mouseover", e => {
-  const m = e.target.closest(".mv"), s = curScr(); if (!m || !s || m === scrHover) return;
+  const m = e.target.closest(".mv"), s = curScr(); if (!m || !s || m === scrHover || C3.on) return;
   scrHover = m; markMoves(m);
   const li = m.closest("li");
   previewUpTo(S.settings.ev, s, li ? +li.dataset.k : -1, +m.dataset.e);
@@ -16213,6 +16338,7 @@ function renderSessBar() {
   const lock = !!c;                // no switching event or practice type until the session ends
   $("evSel").disabled = lock; $("evSel").title = lock ? t("lockEv") : "";
   document.querySelectorAll("#catSeg button").forEach(b => { b.disabled = lock; b.title = lock ? t("lockCat") : ""; });
+  $("catSeg").hidden = lock; $("evSel").textContent = evLabel();
   clock.hidden = !c; end.hidden = !c;
   if (!c) { main.textContent = t("start"); main.classList.add("accent"); main.title = t("startTitle"); return; }
   main.classList.remove("accent");
@@ -16523,6 +16649,7 @@ function renderScramble() {
   const ev = S.settings.ev, s = curScr(), el = $("scr");
   el.className = "txt" + (ev === "minx" ? " rows" : "");
   if (V3.forS !== s) { V3.forS = s; V3.k = 0; }
+  SM.gh = "";
   if (!s) {
     if (scrErr[ev]) { el.classList.add("err"); el.textContent = t("scrErr"); }
     else { el.classList.add("loading"); el.textContent = CUBE_N(ev) === 4 ? t("gen444") : ev === "333mbf" ? t("genMbf", { n: S.settings.mbfN }) : t("genScr"); }
@@ -16626,10 +16753,24 @@ function renderMobBar(list, r5, r12) {   // phone: change from the previous solv
   d.querySelector("b").textContent = txt; d.className = "mb-delta" + (cls ? " " + cls : "");
   $("mbA5").textContent = fmtA(r5.length ? r5[r5.length - 1] : null);
   $("mbA12").textContent = fmtA(r12.length ? r12[r12.length - 1] : null);
+  // smart cube: the card can show the split of the last solve instead
+  const sm = smartMode(), l = list[list.length - 1], sum = sm && l && l.sm ? smSummary(l) : null, split = sm && S.settings.mbView === "split";
+  $("mobBar").classList.toggle("smart", sm); $("mobBar").classList.toggle("split", split); $("mbSeg").hidden = !sm;
+  $("mbSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "split") === split));
+  $("mbSeg").querySelector('[data-v="split"]').textContent = sum ? sum.method : S.settings.smMethod === "roux" ? "Roux" : "CFOP";
+  if (split) {
+    const tps = (n, ms) => ms > 0 ? (n / (ms / 1000)).toFixed(1) : "–", d2 = Math.min(2, decN());
+    const rows = sum ? sum.rows : [];
+    $("mbSplit").innerHTML = sum ? `<table><thead><tr><th></th><th>s</th><th>${esc(t("smMoves"))}</th><th>TPS</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${fmt(r.t, d2)}</td><td>${r.n}</td><td>${tps(r.n, r.t)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td>${fmt(l.t, d2)}</td><td>${sum.n}</td><td>${tps(sum.n, l.t)}</td></tr></tbody></table>` : `<p>${esc(t("smNoSplit"))}</p>`;
+  }
   const bar = $("mobBar"); let k = 1; bar.style.setProperty("--mbk", k);     // long times shrink the numbers to fit
   const need = () => d.querySelector("b").scrollWidth + Math.max($("mbA5").scrollWidth, $("mbA12").scrollWidth) + 32;
   if (bar.offsetParent) while (need() > bar.clientWidth && k > 0.5) { k -= 0.05; bar.style.setProperty("--mbk", k); }
 }
+$("mbSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b || b.dataset.v === S.settings.mbView) return;
+  S.settings.mbView = b.dataset.v; persist("meta"); renderAll();
+});
 function renderAvgUnder(list) {
   const el = $("avgUnder"), n = avgSize();
   el.hidden = !n || typingMode(); if (el.hidden) return;
@@ -17320,7 +17461,7 @@ evDlg.addEventListener("click", e => {
 $("optLang").innerHTML = LANGS.map(([code, name]) => `<option value="${code}">${name}</option>`).join("");
 function applySettingsUI() {
   syncDecBtn();
-  $("evSel").textContent = evName();
+  $("evSel").textContent = evLabel();
   $("mbfN").hidden = S.settings.ev !== "333mbf"; $("mbfN").value = S.settings.mbfN;
   $("inspBtn").setAttribute("aria-pressed", S.settings.insp);
   $("modeTimer").setAttribute("aria-pressed", S.settings.mode === "timer");
@@ -17373,7 +17514,7 @@ $("copyTimes").onclick = () => {
 const dlg = $("settings");
 $("openSettings").onclick = () => {
   $("optLang").value = S.settings.lang;
-  $("optInsp").checked = S.settings.insp; $("optHold").value = String(S.settings.hold); $("optHide").checked = S.settings.hide; $("optHint").checked = !!S.settings.show.hint; $("optVoice").checked = !!S.settings.voice; syncVoiceSeg();
+  $("optInsp").checked = S.settings.insp; $("optHold").value = String(S.settings.hold); $("optMethod").value = S.settings.smMethod; $("optHide").checked = S.settings.hide; $("optHint").checked = !!S.settings.show.hint; $("optVoice").checked = !!S.settings.voice; syncVoiceSeg();
   $("optAvg").innerHTML = AVG_OPTS.map(v => `<option value="${v}">${v === "off" ? esc(t("avgOff")) : v === "custom" ? esc(t("avgCustom")) : v}</option>`).join("");
   $("optAvg").value = S.settings.avgShow; $("optAvgN").value = S.settings.avgN; $("optAvgN").hidden = S.settings.avgShow !== "custom"; $("optIdle").value = String(S.settings.idleMin);
   $("clearNote").textContent = t("clearNote", { ev: evName(), cat: catName(S.cur) });
@@ -17382,6 +17523,7 @@ $("openSettings").onclick = () => {
 dlg.addEventListener("close", () => setTimeout(() => { if (document.activeElement && !document.activeElement.closest("dialog")) document.activeElement.blur(); }, 0));
 $("optLang").onchange = e => { S.settings.lang = e.target.value; persist("meta"); relabel(); };
 $("optInsp").onchange = e => { S.settings.insp = e.target.checked; persist("meta"); applySettingsUI(); };
+$("optMethod").onchange = e => { S.settings.smMethod = e.target.value; persist("meta"); renderAll(); };
 $("optHold").onchange = e => { S.settings.hold = +e.target.value; persist("meta"); };
 $("optHide").onchange = e => { S.settings.hide = e.target.checked; persist("meta"); };
 $("optVoice").onchange = e => { S.settings.voice = e.target.checked; persist("meta"); if (e.target.checked) callout(t("insp8")); };
