@@ -59,12 +59,16 @@ select:disabled,.seg button:disabled{opacity:.5;cursor:not-allowed}
 
 main{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:auto}
 .scramble{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;flex-shrink:0;position:relative}
-.scramble .txt{flex:1;min-width:0;text-align:center;padding-inline:84px;font-family:var(--f-num);font-size:clamp(17px,2.1vw,24px);line-height:1.5;word-spacing:.18em;white-space:pre-line;overflow-wrap:anywhere}
+.scramble .txt{flex:1;min-width:0;text-align:center;padding-inline:84px;font-family:var(--f-num);font-size:24px;max-height:max(150px,calc(100vh / var(--z,1) - 594px));overflow-y:auto;overscroll-behavior:contain;line-height:1.5;word-spacing:.18em;white-space:pre-line;overflow-wrap:anywhere}
 .scramble .mv{border-radius:4px;transition:opacity .12s,background-color .12s}
 .scramble .mv-on{background:color-mix(in srgb,var(--accent) 20%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 20%,transparent);color:var(--ink)}
 .scramble .mv-after{opacity:.32}
-.scramble .txt.sz-m{font-size:clamp(15px,1.6vw,19px)}
-.scramble .txt.sz-s{font-size:clamp(13px,1.25vw,16px);word-spacing:.12em}
+.app:not(.cat-smart) .mid .stage{min-height:200px}   /* leaves the scramble more height before it scrolls */
+.scramble .rel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;text-align:left;white-space:normal}
+.scramble .rel li{display:grid;grid-template-columns:7.2em 1fr;gap:10px;padding:3px 10px;border-radius:6px;cursor:pointer}
+.scramble .rel li b{font-family:var(--f-ui);font-size:.66em;line-height:2.27;font-weight:600;color:var(--muted);word-spacing:0}
+.scramble li.on{background:var(--surface-2)}
+.scramble .rel li.on b{color:var(--accent)}
 .scramble .txt.loading,.scramble .txt.err{color:var(--muted);font-family:var(--f-ui);font-size:16px;white-space:normal}
 .scramble .txt.err{color:var(--hold)}
 .scramble ol{margin:0;padding-left:2.6em;display:inline-flex;flex-direction:column;gap:4px;text-align:left}
@@ -88,7 +92,32 @@ header .more-btn{display:none}
 .net[hidden]{display:none!important}
 .c3{flex:1;min-height:150px;position:relative;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #prevPanel .c3{min-height:0}
-#prevPanel.live3d [data-i18n="stateAfter"],#prevPanel:not(.live3d) .c3-h{display:none}
+#prevPanel{position:relative}
+.pv-top{position:absolute;inset:9px 10px auto 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;z-index:2;pointer-events:none;font-size:12px;color:var(--muted)}
+.pv-top .seg{pointer-events:auto}
+.pv-top .seg[hidden]{display:none}
+.v3d{flex:1;min-height:0;position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.v3d:active{cursor:grabbing}
+.v3d[hidden],.palette[hidden]{display:none}
+.v3d canvas{position:absolute;inset:0;width:100%;height:100%}
+.v3d canvas[hidden]{display:none}
+.v3d twisty-player{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.palette{position:absolute;right:12px;top:42px;display:grid;gap:6px;z-index:2}
+.palette.two{grid-template-columns:auto auto}
+.palette button{width:19px;height:19px;padding:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent);cursor:pointer}
+.palette button:hover{outline:2px solid var(--accent);outline-offset:1px}
+#cube3d{touch-action:none}
+.ev-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.ev-btn::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.ev-btn:disabled{opacity:.5;cursor:not-allowed}
+.ev-tabs button{flex:1}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;align-content:start;min-height:246px}
+.ev-grid button{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:left;font-weight:500;min-height:42px}
+.ev-grid button:hover{border-color:var(--muted)}
+.ev-grid button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.ev-grid .full{grid-column:1/-1}
+.ev-grid small{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.35;margin-top:2px}
+.ev-note{margin:0;font-size:12.5px;color:var(--muted)}
 .c3-view{position:absolute;inset:0;perspective:calc(var(--s,30px) * 10)}
 .c3-cube,.c3-cb{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .c3-f{position:absolute;width:var(--s,30px);height:var(--s,30px);left:calc(var(--s,30px) / -2);top:calc(var(--s,30px) / -2);background:#111;border-radius:10%}
@@ -364,6 +393,7 @@ button.cv-chip:hover{border-color:var(--muted);color:var(--ink)}
 .cv-chip.cur{border-color:var(--accent);color:var(--ink)}
 .cv-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;user-select:none;-webkit-user-select:none;touch-action:none;min-height:260px}
 .cv-scr{font-family:var(--f-num);font-size:clamp(20px,2.6vw,34px);line-height:1.55;text-align:center;word-spacing:.2em;max-width:1100px;overflow-wrap:anywhere;white-space:pre-line}
+.cv-rel{font-size:.62em;text-align:left}
 .cv-scr ol{display:inline-flex;flex-direction:column;text-align:left;margin:0;font-size:.7em}
 .cv-big{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:clamp(64px,12vw,170px);line-height:1;font-weight:500}
 .cv-msg{font-size:clamp(22px,3vw,34px);font-weight:600;text-align:center}
@@ -457,7 +487,10 @@ body.solving .fade{opacity:0;pointer-events:none}
   .app:not(.ctl-open) header>.mob-more{display:none}
   .slot-c>.panel{width:100%}
   .scramble{padding-top:46px}
-  .scramble .txt{padding-inline:0;font-size:19px}
+  .scramble .txt{padding-inline:0;font-size:19px;max-height:calc(34dvh / var(--z,1))}
+  .scramble .txt.rows{white-space:normal}
+  .scramble .rel li{grid-template-columns:1fr;gap:0;padding:3px 6px}
+  .scramble .rel li b{line-height:1.5}
   .app.tab-timer .scramble{padding:10px 12px;padding-right:54px;min-height:96px;align-items:center}
   .app.tab-timer .scramble .acts{top:8px;right:8px;flex-direction:column;gap:6px}
   .tabs .tab-mob{display:block}
@@ -480,7 +513,10 @@ body.solving .fade{opacity:0;pointer-events:none}
   .app.tab-timer #slot-B{order:2;display:flex!important;gap:10px;align-items:stretch;justify-content:stretch}
   /* bottom row: the small cube drawing on the left, a mini card with the change from the previous solve, ao5 and ao12 on the right */
   .app.tab-timer #slot-B>#prevPanel{order:0;flex:0 0 46%;width:auto!important;height:150px;zoom:1!important;padding:8px}
-  .app.tab-timer #prevPanel h2{display:none}
+  .pv-top{inset:5px 5px auto 7px!important}
+  .palette{right:7px!important;top:34px!important;gap:4px!important}
+  .palette button{width:15px!important;height:15px!important}
+  .palette.two{gap:4px!important}
   .app.tab-timer .mob-bar{order:1;flex:1;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;overflow:hidden}
   .mb-delta{display:flex;flex-direction:column;gap:2px;min-width:0}
   .mb-delta b{font-family:var(--f-num);font-size:calc(27px * var(--mbk,1));font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -513,7 +549,7 @@ body.solving .fade{opacity:0;pointer-events:none}
     <button class="icon-btn more-btn" id="moreBtn" aria-expanded="false" data-i18n-title="moreCtl" data-i18n-aria="moreCtl"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg></button>
     <div class="ctrl tctl">
       <label class="label" for="evSel" data-i18n="event">Event</label>
-      <select id="evSel"></select>
+      <button type="button" class="btn ev-btn" id="evSel" aria-haspopup="dialog"></button>
       <input type="number" id="mbfN" min="2" max="60" value="2" data-i18n-title="cubes" data-i18n-aria="cubes" hidden>
     </div>
     <div class="seg tctl" role="group" data-i18n-aria="practiceType" id="catSeg">
@@ -558,7 +594,9 @@ body.solving .fade{opacity:0;pointer-events:none}
       <div class="stat-foot" id="statFoot"></div>
     </section>
     <section class="panel" id="prevPanel" data-i18n-aria="stateAfter">
-      <h2><span data-i18n="stateAfter">State after scramble</span><span class="c3-h" data-i18n="smLive">Your cube</span> <span id="netNote"></span></h2>
+      <div class="pv-top"><span id="netNote"></span><div class="seg mini-seg" role="group" id="vizSeg" data-i18n-aria="stateAfter"><button type="button" data-v="2d" aria-pressed="true">2D</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div></div>
+      <div class="palette" id="palette" hidden></div>
+      <div class="v3d" id="v3d" hidden><canvas id="v3Cv"></canvas></div>
       <div class="net" id="net"></div>
       <div class="c3" id="cube3d" hidden></div>
     </section>
@@ -661,6 +699,13 @@ body.solving .fade{opacity:0;pointer-events:none}
     <p class="info-meta" data-i18n="smMacMsg"></p>
     <input type="text" id="macIn" class="mac-in" placeholder="AB:12:34:CD:56:EF" autocomplete="off" spellcheck="false">
     <div class="row2 end"><button class="btn" value="cancel" data-i18n="cancel">Cancel</button><button type="button" class="btn accent" id="macOk" data-i18n="smConnect">Connect</button></div>
+  </form>
+</dialog>
+<dialog id="evDlg" data-i18n-aria="event">
+  <form class="dlg" method="dialog">
+    <div class="seg ev-tabs" role="group" id="evTabs"><button type="button" data-g="0" data-i18n="tabOff">Official</button><button type="button" data-g="1" data-i18n="tabUnoff">Unofficial</button><button type="button" data-g="2" data-i18n="tabRel">Relays</button></div>
+    <div class="ev-grid" id="evGrid"></div>
+    <p class="ev-note" id="evNote" data-i18n="relNote" hidden></p>
   </form>
 </dialog>
 <dialog id="smLogDlg" aria-labelledby="smLogTitle">
@@ -14713,7 +14758,7 @@ en: {
   genScr: "Generating scramble…", gen444: "Generating scramble… the first 4x4 one takes a few seconds", genMbf: "Generating {n} scrambles…", scrErr: "Couldn't generate a scramble for this event. Use New scramble to try again.",
   copyScr: "Copy scramble", newScr: "New scramble", time: "Time",
   stats: "Statistics", statPeriod: "Statistics period", allTime: "All-time", current: "Current", best: "Best",
-  vizLabel: "Scrambled state and progress", stateAfter: "State after scramble", cubeOf: "cube 1 of {n}", loading: "Loading…", netAria: "Cube net after the scramble (green front, white top)", progress: "Progress",
+  vizLabel: "Scrambled state and progress", tabOff: "Official", tabUnoff: "Unofficial", tabRel: "Relays", relNote: "One time for all the puzzles, solved in any order, with a single inspection. Click a line of the scramble to see that puzzle.", stateAfter: "State after scramble", cubeOf: "cube 1 of {n}", loading: "Loading…", netAria: "Cube net after the scramble (green front, white top)", progress: "Progress",
   times: "Times", copyList: "Copy list",
   syncCloud: "Saved to your account", syncLocal: "Saved in this browser", syncErr: "Couldn't save to your account — saved in this browser", syncQuota: "Storage limit reached",
   nTimes: { one: "{n} time", other: "{n} times" },
@@ -14756,7 +14801,7 @@ pt: {
   genScr: "Gerando scramble…", gen444: "Gerando scramble… o primeiro de 4x4 leva alguns segundos", genMbf: "Gerando {n} scrambles…", scrErr: "Não consegui gerar o scramble desta modalidade. Use Novo scramble para tentar de novo.",
   copyScr: "Copiar scramble", newScr: "Novo scramble", time: "Tempo",
   stats: "Estatísticas", statPeriod: "Período das estatísticas", allTime: "Geral", current: "Atual", best: "Melhor",
-  vizLabel: "Estado embaralhado e evolução", stateAfter: "Estado após o scramble", cubeOf: "cubo 1 de {n}", loading: "Carregando…", netAria: "Planificação do cubo após o scramble (verde na frente, branco em cima)", progress: "Evolução",
+  vizLabel: "Estado embaralhado e evolução", tabOff: "Oficiais", tabUnoff: "Não oficiais", tabRel: "Relays", relNote: "Um tempo só para todos os puzzles, em qualquer ordem, com uma única inspeção. Clique numa linha do scramble para ver aquele puzzle.", stateAfter: "Estado após o scramble", cubeOf: "cubo 1 de {n}", loading: "Carregando…", netAria: "Planificação do cubo após o scramble (verde na frente, branco em cima)", progress: "Evolução",
   times: "Tempos", copyList: "Copiar lista",
   syncCloud: "Salvo na sua conta", syncLocal: "Salvo neste navegador", syncErr: "Falha ao salvar na conta — salvo neste navegador", syncQuota: "Limite de armazenamento atingido",
   nTimes: { one: "{n} tempo", other: "{n} tempos" },
@@ -14799,7 +14844,7 @@ es: {
   genScr: "Generando scramble…", gen444: "Generando scramble… el primero de 4x4 tarda unos segundos", genMbf: "Generando {n} scrambles…", scrErr: "No se pudo generar el scramble de esta modalidad. Usa Nuevo scramble para intentarlo de nuevo.",
   copyScr: "Copiar scramble", newScr: "Nuevo scramble", time: "Tiempo",
   stats: "Estadísticas", statPeriod: "Periodo de las estadísticas", allTime: "Histórico", current: "Actual", best: "Mejor",
-  vizLabel: "Estado mezclado y evolución", stateAfter: "Estado tras el scramble", cubeOf: "cubo 1 de {n}", loading: "Cargando…", netAria: "Desarrollo del cubo tras el scramble (verde al frente, blanco arriba)", progress: "Evolución",
+  vizLabel: "Estado mezclado y evolución", tabOff: "Oficiales", tabUnoff: "No oficiales", tabRel: "Relays", relNote: "Un solo tiempo para todos los puzzles, en cualquier orden, con una única inspección. Haz clic en una línea del scramble para ver ese puzzle.", stateAfter: "Estado tras el scramble", cubeOf: "cubo 1 de {n}", loading: "Cargando…", netAria: "Desarrollo del cubo tras el scramble (verde al frente, blanco arriba)", progress: "Evolución",
   times: "Tiempos", copyList: "Copiar lista",
   syncCloud: "Guardado en tu cuenta", syncLocal: "Guardado en este navegador", syncErr: "No se pudo guardar en tu cuenta — guardado en este navegador", syncQuota: "Límite de almacenamiento alcanzado",
   nTimes: { one: "{n} tiempo", other: "{n} tiempos" },
@@ -14842,7 +14887,7 @@ fr: {
   genScr: "Génération du mélange…", gen444: "Génération du mélange… le premier 4x4 prend quelques secondes", genMbf: "Génération de {n} mélanges…", scrErr: "Impossible de générer un mélange pour cette épreuve. Utilisez Nouveau mélange pour réessayer.",
   copyScr: "Copier le mélange", newScr: "Nouveau mélange", time: "Temps",
   stats: "Statistiques", statPeriod: "Période des statistiques", allTime: "Global", current: "Actuel", best: "Meilleur",
-  vizLabel: "État mélangé et progression", stateAfter: "État après le mélange", cubeOf: "cube 1 sur {n}", loading: "Chargement…", netAria: "Patron du cube après le mélange (vert devant, blanc dessus)", progress: "Progression",
+  vizLabel: "État mélangé et progression", tabOff: "Officielles", tabUnoff: "Non officielles", tabRel: "Relais", relNote: "Un seul temps pour tous les puzzles, dans n'importe quel ordre, avec une seule inspection. Cliquez sur une ligne du mélange pour voir ce puzzle.", stateAfter: "État après le mélange", cubeOf: "cube 1 sur {n}", loading: "Chargement…", netAria: "Patron du cube après le mélange (vert devant, blanc dessus)", progress: "Progression",
   times: "Temps", copyList: "Copier la liste",
   syncCloud: "Enregistré dans votre compte", syncLocal: "Enregistré dans ce navigateur", syncErr: "Échec de l’enregistrement dans votre compte — enregistré dans ce navigateur", syncQuota: "Limite de stockage atteinte",
   nTimes: { one: "{n} temps", other: "{n} temps" },
@@ -14885,7 +14930,7 @@ de: {
   genScr: "Scramble wird erzeugt…", gen444: "Scramble wird erzeugt… der erste 4x4 dauert ein paar Sekunden", genMbf: "{n} Scrambles werden erzeugt…", scrErr: "Für diese Disziplin konnte kein Scramble erzeugt werden. Mit Neuer Scramble erneut versuchen.",
   copyScr: "Scramble kopieren", newScr: "Neuer Scramble", time: "Zeit",
   stats: "Statistiken", statPeriod: "Zeitraum der Statistiken", allTime: "Gesamt", current: "Aktuell", best: "Bestwert",
-  vizLabel: "Verdrehter Zustand und Verlauf", stateAfter: "Zustand nach dem Scramble", cubeOf: "Würfel 1 von {n}", loading: "Wird geladen…", netAria: "Würfelnetz nach dem Scramble (Grün vorne, Weiß oben)", progress: "Verlauf",
+  vizLabel: "Verdrehter Zustand und Verlauf", tabOff: "Offiziell", tabUnoff: "Inoffiziell", tabRel: "Relays", relNote: "Eine Zeit für alle Puzzles, in beliebiger Reihenfolge, mit einer einzigen Inspektion. Klicke auf eine Zeile des Scrambles, um dieses Puzzle zu sehen.", stateAfter: "Zustand nach dem Scramble", cubeOf: "Würfel 1 von {n}", loading: "Wird geladen…", netAria: "Würfelnetz nach dem Scramble (Grün vorne, Weiß oben)", progress: "Verlauf",
   times: "Zeiten", copyList: "Liste kopieren",
   syncCloud: "In deinem Konto gespeichert", syncLocal: "In diesem Browser gespeichert", syncErr: "Speichern im Konto fehlgeschlagen — in diesem Browser gespeichert", syncQuota: "Speicherlimit erreicht",
   nTimes: { one: "{n} Zeit", other: "{n} Zeiten" },
@@ -14928,7 +14973,7 @@ it: {
   genScr: "Generazione scramble…", gen444: "Generazione scramble… il primo 4x4 richiede qualche secondo", genMbf: "Generazione di {n} scramble…", scrErr: "Impossibile generare lo scramble per questa categoria. Usa Nuovo scramble per riprovare.",
   copyScr: "Copia scramble", newScr: "Nuovo scramble", time: "Tempo",
   stats: "Statistiche", statPeriod: "Periodo delle statistiche", allTime: "Totale", current: "Attuale", best: "Migliore",
-  vizLabel: "Stato mescolato e andamento", stateAfter: "Stato dopo lo scramble", cubeOf: "cubo 1 di {n}", loading: "Caricamento…", netAria: "Sviluppo del cubo dopo lo scramble (verde davanti, bianco sopra)", progress: "Andamento",
+  vizLabel: "Stato mescolato e andamento", tabOff: "Ufficiali", tabUnoff: "Non ufficiali", tabRel: "Relay", relNote: "Un solo tempo per tutti i puzzle, in qualsiasi ordine, con una sola ispezione. Clicca su una riga dello scramble per vedere quel puzzle.", stateAfter: "Stato dopo lo scramble", cubeOf: "cubo 1 di {n}", loading: "Caricamento…", netAria: "Sviluppo del cubo dopo lo scramble (verde davanti, bianco sopra)", progress: "Andamento",
   times: "Tempi", copyList: "Copia elenco",
   syncCloud: "Salvato nel tuo account", syncLocal: "Salvato in questo browser", syncErr: "Salvataggio nell’account non riuscito — salvato in questo browser", syncQuota: "Limite di archiviazione raggiunto",
   nTimes: { one: "{n} tempo", other: "{n} tempi" },
@@ -14971,7 +15016,7 @@ ru: {
   genScr: "Генерация скрамбла…", gen444: "Генерация скрамбла… первый 4x4 занимает несколько секунд", genMbf: "Генерация скрамблов: {n}…", scrErr: "Не удалось сгенерировать скрамбл для этой дисциплины. Нажмите «Новый скрамбл», чтобы попробовать снова.",
   copyScr: "Копировать скрамбл", newScr: "Новый скрамбл", time: "Время",
   stats: "Статистика", statPeriod: "Период статистики", allTime: "За всё время", current: "Текущее", best: "Лучшее",
-  vizLabel: "Состояние после скрамбла и прогресс", stateAfter: "Состояние после скрамбла", cubeOf: "кубик 1 из {n}", loading: "Загрузка…", netAria: "Развёртка кубика после скрамбла (зелёный спереди, белый сверху)", progress: "Прогресс",
+  vizLabel: "Состояние после скрамбла и прогресс", tabOff: "Официальные", tabUnoff: "Неофициальные", tabRel: "Эстафеты", relNote: "Одно время на все головоломки, в любом порядке, с одной инспекцией. Нажмите на строку скрамбла, чтобы увидеть эту головоломку.", stateAfter: "Состояние после скрамбла", cubeOf: "кубик 1 из {n}", loading: "Загрузка…", netAria: "Развёртка кубика после скрамбла (зелёный спереди, белый сверху)", progress: "Прогресс",
   times: "Результаты", copyList: "Копировать список",
   syncCloud: "Сохранено в аккаунте", syncLocal: "Сохранено в этом браузере", syncErr: "Не удалось сохранить в аккаунте — сохранено в этом браузере", syncQuota: "Достигнут лимит хранилища",
   nTimes: { one: "{n} результат", few: "{n} результата", many: "{n} результатов", other: "{n} результата" },
@@ -15014,7 +15059,7 @@ ja: {
   genScr: "スクランブルを生成中…", gen444: "スクランブルを生成中…最初の4x4は数秒かかります", genMbf: "スクランブルを{n}個生成中…", scrErr: "この種目のスクランブルを生成できませんでした。「新しいスクランブル」で再試行してください。",
   copyScr: "スクランブルをコピー", newScr: "新しいスクランブル", time: "タイム",
   stats: "統計", statPeriod: "統計の期間", allTime: "全期間", current: "現在", best: "ベスト",
-  vizLabel: "スクランブル後の状態と推移", stateAfter: "スクランブル後の状態", cubeOf: "キューブ 1 / {n}", loading: "読み込み中…", netAria: "スクランブル後のキューブ展開図（緑が前、白が上）", progress: "推移",
+  vizLabel: "スクランブル後の状態と推移", tabOff: "公式", tabUnoff: "非公式", tabRel: "リレー", relNote: "すべてのパズルを好きな順で解き、タイムは1つ、インスペクションも1回です。スクランブルの行をクリックするとそのパズルを表示します。", stateAfter: "スクランブル後の状態", cubeOf: "キューブ 1 / {n}", loading: "読み込み中…", netAria: "スクランブル後のキューブ展開図（緑が前、白が上）", progress: "推移",
   times: "タイム", copyList: "リストをコピー",
   syncCloud: "アカウントに保存済み", syncLocal: "このブラウザに保存済み", syncErr: "アカウントに保存できませんでした — このブラウザに保存済み", syncQuota: "保存容量の上限に達しました",
   nTimes: { other: "{n}件" },
@@ -15057,7 +15102,7 @@ zh: {
   genScr: "正在生成打乱…", gen444: "正在生成打乱…第一个 4x4 需要几秒", genMbf: "正在生成 {n} 个打乱…", scrErr: "无法生成该项目的打乱。点“新打乱”重试。",
   copyScr: "复制打乱", newScr: "新打乱", time: "成绩",
   stats: "统计", statPeriod: "统计范围", allTime: "全部", current: "当前", best: "最佳",
-  vizLabel: "打乱后状态与趋势", stateAfter: "打乱后的状态", cubeOf: "第 1 个，共 {n} 个", loading: "加载中…", netAria: "打乱后的魔方展开图（绿色朝前，白色朝上）", progress: "趋势",
+  vizLabel: "打乱后状态与趋势", tabOff: "官方", tabUnoff: "非官方", tabRel: "连拧", relNote: "所有魔方合计一个成绩，顺序不限，只观察一次。点击打乱中的一行可查看对应的魔方。", stateAfter: "打乱后的状态", cubeOf: "第 1 个，共 {n} 个", loading: "加载中…", netAria: "打乱后的魔方展开图（绿色朝前，白色朝上）", progress: "趋势",
   times: "成绩", copyList: "复制列表",
   syncCloud: "已保存到你的账户", syncLocal: "已保存在此浏览器", syncErr: "无法保存到账户 — 已保存在此浏览器", syncQuota: "已达到存储上限",
   nTimes: { other: "{n} 条成绩" },
@@ -15100,7 +15145,7 @@ ko: {
   genScr: "스크램블 생성 중…", gen444: "스크램블 생성 중… 첫 4x4는 몇 초 걸립니다", genMbf: "스크램블 {n}개 생성 중…", scrErr: "이 종목의 스크램블을 만들지 못했습니다. 새 스크램블로 다시 시도하세요.",
   copyScr: "스크램블 복사", newScr: "새 스크램블", time: "기록",
   stats: "통계", statPeriod: "통계 기간", allTime: "전체", current: "현재", best: "최고",
-  vizLabel: "스크램블 상태와 추이", stateAfter: "스크램블 후 상태", cubeOf: "큐브 1 / {n}", loading: "불러오는 중…", netAria: "스크램블 후 큐브 전개도 (초록 앞, 흰색 위)", progress: "추이",
+  vizLabel: "스크램블 상태와 추이", tabOff: "공식", tabUnoff: "비공식", tabRel: "릴레이", relNote: "모든 퍼즐을 원하는 순서로 풀고 기록은 하나, 인스펙션도 한 번입니다. 스크램블 줄을 클릭하면 해당 퍼즐이 표시됩니다.", stateAfter: "스크램블 후 상태", cubeOf: "큐브 1 / {n}", loading: "불러오는 중…", netAria: "스크램블 후 큐브 전개도 (초록 앞, 흰색 위)", progress: "추이",
   times: "기록", copyList: "목록 복사",
   syncCloud: "계정에 저장됨", syncLocal: "이 브라우저에 저장됨", syncErr: "계정에 저장하지 못했습니다 — 이 브라우저에 저장됨", syncQuota: "저장 용량 한도에 도달했습니다",
   nTimes: { other: "기록 {n}개" },
@@ -15167,11 +15212,26 @@ const EVENTS = [
   ["minx", "Megaminx"], ["pyram", "Pyraminx"], ["skewb", "Skewb"], ["sq1", "Square-1"],
   ["444bf", "4x4 BLD"], ["555bf", "5x5 BLD"], ["333mbf", "3x3 MBLD"]
 ];
-const EV_NAME = Object.fromEntries(EVENTS);
-const TWISTY = { "222": "2x2x2", "333bf": "3x3x3", "333fm": "3x3x3", "333mbf": "3x3x3", "444": "4x4x4", "444bf": "4x4x4", "555": "5x5x5", "555bf": "5x5x5", "666": "6x6x6", "777": "7x7x7", clock: "clock", minx: "megaminx", pyram: "pyraminx", skewb: "skewb", sq1: "square1" };
-const BLD = new Set(["333bf", "444bf", "555bf", "333mbf"]);
-const SIZE = { "444": "sz-m", "444bf": "sz-m", sq1: "sz-m", "555": "sz-s", "555bf": "sz-s", "666": "sz-s", "777": "sz-s", minx: "sz-s", "333mbf": "sz-s" };
-const MIN2PHASE_EVENTS = new Set(["333", "333oh"]);
+const UNOFF = [                    // unofficial events seen at meetups and in the Speedsolving weekly competition
+  ["222oh", "2x2 OH"], ["444oh", "4x4 OH"], ["333ft", "3x3 Feet"], ["333mir", "Mirror Blocks"], ["333mts", "Match the Scramble"], ["333tbf", "3x3 Team BLD"],
+  ["222bf", "2x2 BLD"], ["666bf", "6x6 BLD"], ["777bf", "7x7 BLD"],
+  ["kilominx", "Kilominx"], ["fto", "FTO"], ["baby_fto", "Baby FTO"], ["mpyram", "Master Pyraminx"], ["redi", "Redi Cube"]
+];
+const GUILD = ["222", "333", "444", "555", "333oh", "clock", "minx", "pyram", "skewb", "sq1"];
+const RELAYS = [                   // one time for all the puzzles, in any order, with one 15 s inspection for the lot
+  ["r234", "2-4 Relay", ["222", "333", "444"]], ["r2345", "2-5 Relay", ["222", "333", "444", "555"]],
+  ["r23456", "2-6 Relay", ["222", "333", "444", "555", "666"]], ["r234567", "2-7 Relay", ["222", "333", "444", "555", "666", "777"]],
+  ["rmguild", "Mini Guildford", GUILD], ["rguild", "Guildford", [...GUILD.slice(0, 4), "666", "777", ...GUILD.slice(4)]],
+  ["rmguildoh", "Mini Guildford OH", ["222oh", "333oh", "333oh", "444oh", "555", "clock", "minx", "pyram", "skewb", "sq1"]], ["r333oh2", "Double 3x3 OH", ["333oh", "333oh"]]
+];
+const EV_GROUPS = [["tabOff", EVENTS], ["tabUnoff", UNOFF], ["tabRel", RELAYS]];
+const EV_NAME = Object.fromEntries([...EVENTS, ...UNOFF, ...RELAYS]);
+const RELAY = Object.fromEntries(RELAYS.map(r => [r[0], r[2]]));
+const CUBE_N = ev => ev[0] === ev[1] && ev[0] >= "2" && ev[0] <= "7" ? +ev[0] : 0;   // NxN events start with their size: 333oh → 3
+const TWISTY = { clock: "clock", minx: "megaminx", pyram: "pyraminx", skewb: "skewb", sq1: "square1", kilominx: "kilominx", fto: "fto", baby_fto: "baby_fto", mpyram: "master_tetraminx", redi: "redi_cube" };
+const GEN_AS = { "222oh": "222", "222bf": "222", "444oh": "444", "666bf": "666", "777bf": "777", mpyram: "master_tetraminx", redi: "redi_cube" };   // whose scrambler to use
+const BLD = new Set(["333bf", "444bf", "555bf", "333mbf", "222bf", "666bf", "777bf", "333tbf"]);
+const MIN2PHASE_EVENTS = new Set(["333", "333oh", "333ft", "333mir", "333mts", "333tbf"]);
 
 /* ---------- state ---------- */
 const DEF_SHOW = { prev: true, stats: true, chart: true, hist: false, list: true, hint: false };
@@ -15189,7 +15249,7 @@ function normLayout(l) {           // one tool per slot; invalid or clashing slo
   for (const k of PANELS) if (!slot[k]) { let sl = DEF_SLOT[k]; if (used.has(sl) || !avail.includes(sl)) sl = avail.find(x => !used.has(x)); slot[k] = sl; used.add(sl); }
   return { slot, listSide: l && l.listSide === "L" ? "L" : "R", scr };
 }
-const DEF_SETTINGS = { insp: false, hold: 300, hide: false, mode: "timer", ev: "333", mbfN: 2, statView: "all", idleMin: 5, lang: "en", size: "m", voiceG: "f", chartView: "all", histView: "all", voice: false, avgShow: "off", avgN: 5, dec: 3 };
+const DEF_SETTINGS = { insp: false, hold: 300, hide: false, mode: "timer", viz: "2d", ev: "333", mbfN: 2, statView: "all", idleMin: 5, lang: "en", size: "m", voiceG: "f", chartView: "all", histView: "all", voice: false, avgShow: "off", avgN: 5, dec: 3 };
 const CATS = [{ id: "normal", name: "Normal practice" }, { id: "slow", name: "Slow solving" }, { id: "smart", name: "Smart cube" }];
 const CAT_IDS = CATS.map(c => c.id);
 const CAT_NAME = Object.fromEntries(CATS.map(c => [c.id, c.name]));
@@ -15386,7 +15446,12 @@ async function gen(ev) {
     for (let i = 0; i < n; i++) list.push((await C.randomScrambleForEvent("333mbf")).toString());
     return { moves: list.map((s, i) => `${i + 1}. ${s}`).join("\n"), list, n };
   }
-  return { moves: (await C.randomScrambleForEvent(ev)).toString() };
+  if (RELAY[ev]) {
+    const items = [];
+    for (const e of RELAY[ev]) items.push(Object.assign({ ev: e }, await gen(e)));
+    return { moves: items.map(x => `${EV_NAME[x.ev]}: ${x.moves.replace(/\s*\n\s*/g, " ")}`).join("\n"), items };
+  }
+  return { moves: (await C.randomScrambleForEvent(GEN_AS[ev] || ev)).toString() };
 }
 const scr = {}, pending = {}, scrErr = {};
 const takeNext = ev => { const p = pending[ev] || gen(ev); pending[ev] = null; return p; };
@@ -15413,36 +15478,147 @@ function prevScramble() {          // going back discards the current one, so th
 }
 const curScr = () => scr[S.settings.ev] || null;
 
-/* ---------- preview: own net for 3x3/OH, cubing.js 2D view for the rest ---------- */
+/* ---------- preview: NxN cubes are drawn here (2D net or 3D), the other puzzles by cubing.js ---------- */
 const FACE_COL = { U: "#ffffff", R: "#d8262e", F: "#1e9e4a", D: "#ffd400", L: "#ff7a1a", B: "#1f5fd0" };
-function renderNet(state) {
-  const c = 18, g = 2, fw = 3 * c + 4 * g, gap = 4;
+// facelets of a scrambled NxN: stickers are points on a cube of half-size n, layers are turned about their axis
+function cubeState(n, moves) {
+  const S1 = (f, r, c) => { const a = 2 * c - n + 1, b = 2 * r - n + 1;
+    return [[a, n, b], [n, -b, -a], [a, -b, n], [a, -n, -b], [-n, -b, a], [-a, -b, -n]][f]; };
+  const pts = []; for (let f = 0; f < 6; f++) for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) pts.push({ p: S1(f, r, c), f });
+  const AX = { U: [1, 1], D: [1, -1], R: [0, 1], L: [0, -1], F: [2, 1], B: [2, -1], x: [0, 1], y: [1, 1], z: [2, 1] };
+  for (const m of moves.match(/\d*[URFDLB]w?[2']?|[xyz][2']?/g) || []) {
+    const [, num, L, w, s] = m.match(/^(\d*)([A-Zxyz])(w?)([2']?)$/), [ax, sg] = AX[L];
+    const deep = /[xyz]/.test(L) ? n : w ? +(num || 2) : 1, lim = n - 2 * deep, k = s === "2" ? 2 : (s === "'") !== (sg < 0) ? 3 : 1;
+    const i = (ax + 1) % 3, j = (ax + 2) % 3;
+    for (const q of pts) if (q.p[ax] * sg > lim || deep === n) for (let t = 0; t < k; t++) { const a = q.p[i]; q.p[i] = q.p[j]; q.p[j] = -a; }   // clockwise seen from +axis
+  }
+  const at = {}; pts.forEach(q => { at[q.p] = "URFDLB"[q.f]; });
+  let out = ""; for (let f = 0; f < 6; f++) for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) out += at[S1(f, r, c)];
+  return out;
+}
+function renderNet(state, n = 3) {
+  const g = n > 4 ? 1.4 : 2, fw = 62, c = (fw - g * (n + 1)) / n, gap = 4;
   const pos = { U: [1, 0], L: [0, 1], F: [1, 1], R: [2, 1], B: [3, 1], D: [1, 2] };
   const order = "URFDLB";
   let out = `<svg viewBox="0 0 ${4 * fw + 3 * gap} ${3 * fw + 2 * gap}" role="img" aria-label="${esc(t("netAria"))}">`;
   for (let f = 0; f < 6; f++) {
     const face = order[f], [px, py] = pos[face], ox = px * (fw + gap), oy = py * (fw + gap);
     out += `<rect x="${ox}" y="${oy}" width="${fw}" height="${fw}" rx="4" fill="var(--ink)" opacity=".85"/>`;
-    for (let i = 0; i < 9; i++) {
-      const col = state ? FACE_COL[state[f * 9 + i]] : "var(--surface-2)";
-      out += `<rect x="${ox + g + (i % 3) * (c + g)}" y="${oy + g + Math.floor(i / 3) * (c + g)}" width="${c}" height="${c}" rx="2.5" fill="${col}"/>`;
+    for (let i = 0; i < n * n; i++) {
+      const col = state ? FACE_COL[state[f * n * n + i]] : "var(--surface-2)";
+      out += `<rect x="${(ox + g + (i % n) * (c + g)).toFixed(2)}" y="${(oy + g + Math.floor(i / n) * (c + g)).toFixed(2)}" width="${c.toFixed(2)}" height="${c.toFixed(2)}" rx="${Math.min(2.5, c / 6).toFixed(2)}" fill="${col}"/>`;
     }
   }
   $("net").innerHTML = out + "</svg>";
 }
-function renderPreview(ev, s) {
-  const live = smartMode() && MIN2PHASE_EVENTS.has(ev);       // Smart cube: a 3D cube instead of the net
-  if (live !== C3.on) c3Activate(live);
-  if (live) { if (!(SM.status === "on" && SM.f)) c3Set(s ? s.state : null); else if (!C3.anim && C3.D !== SM.f) c3Set(SM.f); return; }
-  $("netNote").textContent = ev === "333mbf" && s ? t("cubeOf", { n: s.n }) : "";
-  if (MIN2PHASE_EVENTS.has(ev)) { renderNet(s ? s.state : null); return; }
-  if (!s) { $("net").innerHTML = `<span class="ph">${scrErr[ev] ? "" : esc(t("loading"))}</span>`; return; }
-  if ($("net").dataset.for === s.moves && $("net").querySelector("twisty-player")) return;
+/* 3D view: lat/lon say where we look from (0,0 = green in front, white on top). Dragging turns it; a colour button goes to
+   that face with white on top — for yellow green is on top, for white blue is. */
+const V3 = { lat: 27, lon: 35, raf: 0, state: null, n: 3, k: 0, tp: {}, drag: null };
+const PAL_CUBE = [["#ffffff", 90, 0], ["#1e9e4a", 0, 0], ["#d8262e", 0, 90], ["#1f5fd0", 0, 180], ["#ff7a1a", 0, -90], ["#ffd400", -90, 0]];
+const PAL_PYR = [["#44ee00", 19, 0], ["#2266ff", 19, 120], ["#ff0000", 19, -120], ["#f4f400", -90, 0]];
+const PAL_MINX = [["#ffffff", 90, 0], ["#008800", 27, 0], ["#ff0000", 27, 72], ["#0000ff", 27, 144], ["#f4f400", 27, -144], ["#8800dd", 27, -72],
+  ["#e8d0a0", -27, 36], ["#ff66cc", -27, 108], ["#99ff00", -27, 180], ["#ff8000", -27, -108], ["#3399ff", -27, -36], ["#888888", -90, 0]];
+const PAL_FTO = [["#ffffff", 90, 0], ["#ff0000", 19, 60], ["#2266ff", 19, 180], ["#8800dd", 19, -60], ["#44ee00", -19, 0], ["#888888", -19, 120], ["#ff8000", -19, -120], ["#f4f400", -90, 0]];
+const PAL = { skewb: PAL_CUBE, pyram: PAL_PYR, mpyram: PAL_PYR, minx: PAL_MINX, kilominx: PAL_MINX, fto: PAL_FTO, baby_fto: PAL_FTO };   // the rest have no 3D model
+const palOf = ev => CUBE_N(ev) ? PAL_CUBE : PAL[ev] || null;
+const viewM = () => m3mul(m3rot([1, 0, 0], V3.lat * Math.PI / 180), m3rot([0, 1, 0], -V3.lon * Math.PI / 180));
+function v3Draw() {
+  if (C3.on) { c3Orient(); return; }
+  const tp = $("v3d").querySelector("twisty-player");
+  if (tp) { try { tp.cameraLatitude = V3.lat; tp.cameraLongitude = V3.lon; } catch (e) {} return; }
+  const cv = $("v3Cv"), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(3, (window.devicePixelRatio || 1) * 1.2), W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext("2d"), n = V3.n, st = V3.state, M = viewM(), cam = 7, sc = Math.min(W, H) * 0.272 * (cam - 1);
+  const P = v => { const q = m3vec(M, v), z = sc / (cam - q[2]); return [W / 2 + q[0] * z, H / 2 - q[1] * z]; };
+  g.clearRect(0, 0, W, H);
+  // face frames in facelet order: corner of sticker (0,0), then the directions of columns and rows
+  const FR = [[[-1, 1, -1], [1, 0, 0], [0, 0, 1]], [[1, 1, 1], [0, 0, -1], [0, -1, 0]], [[-1, 1, 1], [1, 0, 0], [0, -1, 0]],
+    [[-1, -1, 1], [1, 0, 0], [0, 0, -1]], [[-1, 1, -1], [0, 0, 1], [0, -1, 0]], [[1, 1, -1], [-1, 0, 0], [0, -1, 0]]];
+  const quad = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+  FR.forEach(([o, u, v], f) => {
+    if (m3vec(M, FNORM[f])[2] * cam <= 1) return;                              // facing away
+    const at = (a, b) => P(o.map((x, i) => x + u[i] * a + v[i] * b));
+    quad([at(0, 0), at(2, 0), at(2, 2), at(0, 2)]); g.fillStyle = g.strokeStyle = "#0c0e11"; g.lineJoin = "round"; g.lineWidth = 2 * dpr; g.fill(); g.stroke();
+    const c = 2 / n, m = c * (n > 4 ? 0.07 : 0.055);
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+      quad([at(k * c + m, r * c + m), at((k + 1) * c - m, r * c + m), at((k + 1) * c - m, (r + 1) * c - m), at(k * c + m, (r + 1) * c - m)]);
+      g.fillStyle = st ? FACE_COL[st[f * n * n + r * n + k]] : "#5b636d"; g.fill();
+    }
+  });
+}
+function v3Go(lat, lon) {            // turns the view to a face, the short way round
+  const a0 = V3.lat, o0 = ((V3.lon + 180) % 360 + 360) % 360 - 180, dO = ((lon - o0 + 540) % 360) - 180, t1 = performance.now();
+  cancelAnimationFrame(V3.raf);
+  const step = now => {
+    const p = Math.min(1, Math.max(0, (now - t1) / 260)), e = 1 - (1 - p) ** 3;
+    V3.lat = a0 + (lat - a0) * e; V3.lon = o0 + dO * e; v3Draw(); if (p < 1) V3.raf = requestAnimationFrame(step);
+  };
+  V3.raf = requestAnimationFrame(step);
+}
+$("v3d").addEventListener("pointerdown", v3Down); $("cube3d").addEventListener("pointerdown", e => { if (!C3.gyro) v3Down(e); });
+function v3Down(e) {
+  if (st === "running" || e.button) return;
+  cancelAnimationFrame(V3.raf); V3.drag = { x: e.clientX, y: e.clientY, lat: V3.lat, lon: V3.lon };
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {}
+}
+["v3d", "cube3d"].forEach(id => {
+  $(id).addEventListener("pointermove", e => {
+    const d = V3.drag; if (!d) return;
+    const k = 200 / Math.max(120, Math.min($(id).clientWidth, $(id).clientHeight) * (ZOOM[S.settings.size] || 0.9));   // degrees per pixel
+    V3.lon = d.lon - (e.clientX - d.x) * k; V3.lat = Math.max(-90, Math.min(90, d.lat + (e.clientY - d.y) * k)); v3Draw();
+  });
+  ["pointerup", "pointercancel"].forEach(ev => $(id).addEventListener(ev, () => { V3.drag = null; }));
+});
+$("palette").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) v3Go(+b.dataset.lat, +b.dataset.lon); });
+$("vizSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b || b.disabled || b.dataset.v === S.settings.viz) return;
+  S.settings.viz = b.dataset.v; persist("meta"); renderPreview(S.settings.ev, curScr());
+});
+new ResizeObserver(() => { if (!$("v3d").hidden) v3Draw(); }).observe($("v3d"));
+// which puzzle of the scramble is on show: a relay has several, and so has multi-blind
+function pvItem(ev, s, k = V3.k) {
+  if (s && s.items) { const x = s.items[k] || s.items[0]; return { ev: x.ev, moves: x.moves, state: x.state, note: EV_NAME[x.ev] }; }
+  if (RELAY[ev]) return { ev: RELAY[ev][0], moves: null };
+  if (ev === "333mbf") return { ev: "333", moves: s ? s.list[k] || s.list[0] : null, note: s ? t("cubeOf", { n: s.n }).replace("1", (s.list[k] ? k : 0) + 1) : "" };
+  return { ev, moves: s ? s.moves : null, state: s && s.state };
+}
+function drawItem(it) {              // the 2D or 3D picture of one scrambled puzzle
+  const n = CUBE_N(it.ev), pal = palOf(it.ev), d3 = S.settings.viz === "3d" && !!pal;
+  $("net").hidden = d3; $("v3d").hidden = !d3;
+  document.querySelectorAll("#vizSeg button").forEach(b => { b.setAttribute("aria-pressed", (b.dataset.v === "3d") === d3); b.disabled = b.dataset.v === "3d" && !pal; });
+  drawPalette(d3 ? pal : null);
+  if (n) {
+    const state = it.state || (it.moves == null ? null : cubeState(n, it.moves));
+    if (!d3) { renderNet(state, n); return; }
+    V3.state = state; V3.n = n; const old = $("v3d").querySelector("twisty-player"); if (old) old.remove(); $("v3Cv").hidden = false; v3Draw(); return;
+  }
+  const box = $(d3 ? "v3d" : "net");
+  if (it.moves == null) { if (!d3) box.innerHTML = `<span class="ph">${scrErr[S.settings.ev] ? "" : esc(t("loading"))}</span>`; return; }
+  const key = it.ev + (d3 ? "3" : "2"); V3.want = key + it.moves;
   loadCubing().then(m => {
-    if (curScr() !== s) return;
-    const tp = new m.TwistyPlayer({ puzzle: TWISTY[ev], experimentalSetupAlg: ev === "333mbf" ? s.list[0] : s.moves, alg: "", visualization: "2D", controlPanel: "none", background: "none", hintFacelets: "none" });
-    $("net").replaceChildren(tp); $("net").dataset.for = s.moves;
+    if (V3.want !== key + it.moves) return;
+    let tp = V3.tp[key];
+    if (!tp) tp = V3.tp[key] = new m.TwistyPlayer({ puzzle: TWISTY[it.ev], experimentalSetupAlg: it.moves, alg: "", visualization: d3 ? "3D" : "2D", controlPanel: "none", background: "none", hintFacelets: "none", cameraLatitudeLimit: 90, cameraLatitude: V3.lat, cameraLongitude: V3.lon });
+    else tp.experimentalSetupAlg = it.moves;
+    if (tp.parentNode !== box) { const old = box.querySelector("twisty-player"); if (old) old.remove(); if (d3) { $("v3Cv").hidden = true; box.appendChild(tp); } else box.replaceChildren(tp); }
+    if (d3) v3Draw();
   }).catch(() => { $("net").innerHTML = ""; });
+}
+function drawPalette(pal) {
+  const p = $("palette"); p.hidden = !pal; if (!pal) return;
+  p.classList.toggle("two", pal.length > 6);
+  p.innerHTML = pal.map(([c, la, lo], i) => `<button type="button" data-i="${i}" data-lat="${la}" data-lon="${lo}" style="background:${c}" aria-label="${c}"></button>`).join("");
+}
+function renderPreview(ev, s) {
+  const live = smartMode() && MIN2PHASE_EVENTS.has(ev);       // Smart cube: always the live 3D cube
+  if (live !== C3.on) c3Activate(live);
+  $("vizSeg").hidden = live;
+  if (live) {
+    $("netNote").textContent = ""; $("v3d").hidden = true; drawPalette(C3.gyro ? null : PAL_CUBE);
+    if (!(SM.status === "on" && SM.f)) c3Set(s ? s.state : null); else if (!C3.anim && C3.D !== SM.f) c3Set(SM.f); return;
+  }
+  const it = pvItem(ev, s); $("netNote").textContent = it.note || ""; drawItem(it);
 }
 
 $("moreBtn").addEventListener("click", e => {
@@ -15528,7 +15704,7 @@ function c3Build() {
 }
 function c3Size() {
   const box = $("cube3d"), w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-  const s = Math.max(12, Math.floor(Math.min(w, h) / 4.5)); C3.s = s;
+  const s = Math.max(12, Math.floor(Math.min(w, h) / 5.2)); C3.s = s;
   box.style.setProperty("--s", s + "px");
   C3.cubies.forEach((cb, k) => C3.faces[k].forEach((fe, f) => {
     const [u, v, n] = C3_BASIS[f];
@@ -15580,7 +15756,7 @@ function c3Next() {
 function c3Rel() { return C3.qRaw && C3.qCal ? qToM(qMul(qConj(C3.qCal), C3.qRaw)) : null; }
 function c3Orient() {               // the whole cube: the resting view, turned the way the real cube is held
   const el = $("c3Cube"); if (!el) return;
-  let m = C3_HOME;
+  let m = C3.gyro ? C3_HOME : viewM();
   if (C3.gyro && C3.qView && C3.qCal) m = m3mul(C3_HOME, qToM(qMul(qConj(C3.qCal), C3.qView)));
   el.style.transform = css3(m);
 }
@@ -15601,7 +15777,7 @@ function c3Calibrate(say) {          // "this is white on top, green in front"
 function c3Gyro(q, ts) {
   C3.qRaw = q;
   C3.hist.push([performance.now(), q]); if (C3.hist.length > 80) C3.hist.shift();
-  if (!C3.gyro) { C3.gyro = true; if (!C3.qCal) c3Calibrate(false); renderSmart(); }
+  if (!C3.gyro) { C3.gyro = true; if (!C3.qCal) c3Calibrate(false); renderSmart(); if (C3.on) drawPalette(null); }
   const M = c3Rel(); if (!M) return;
   // nearest of the 24 grips; it counts once it is clearly closer (< 35°) for 120 ms, so tilting the cube doesn't
   const C = Array(9).fill(0), used = new Set();
@@ -15980,11 +16156,14 @@ function markMoves(span) {
 }
 function previewUpTo(ev, s, k, end) {   // end = null shows the whole scramble again
   if (C3.on) return;
-  if (MIN2PHASE_EVENTS.has(ev)) { renderNet(end == null ? s.state : min2phase.fromScramble(s.moves.slice(0, end))); return; }
-  const tp = $("net").querySelector("twisty-player"); if (!tp) return;
-  const full = ev === "333mbf" ? s.list[k < 0 ? 0 : k] : s.moves;
-  try { tp.experimentalSetupAlg = end == null ? (ev === "333mbf" ? s.list[0] : s.moves) : full.slice(0, end); } catch (e) {}
+  const it = pvItem(ev, s, k < 0 ? V3.k : k); $("netNote").textContent = it.note || "";
+  if (end != null) { it.moves = it.moves.slice(0, end); it.state = null; }
+  drawItem(it);
 }
+$("scr").addEventListener("click", e => {   // relays and multi-blind: a tap on a line shows that puzzle
+  const li = e.target.closest("li[data-k]"), s = curScr(); if (!li || !s || C3.on) return;
+  V3.k = +li.dataset.k; $("scr").querySelectorAll("li").forEach(x => x.classList.toggle("on", x === li)); renderPreview(S.settings.ev, s);
+});
 $("scr").addEventListener("mouseover", e => {
   const m = e.target.closest(".mv"), s = curScr(); if (!m || !s || m === scrHover) return;
   scrHover = m; markMoves(m);
@@ -16342,12 +16521,15 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 let openRow = null;
 function renderScramble() {
   const ev = S.settings.ev, s = curScr(), el = $("scr");
-  el.className = "txt " + (SIZE[ev] || "");
+  el.className = "txt" + (ev === "minx" ? " rows" : "");
+  if (V3.forS !== s) { V3.forS = s; V3.k = 0; }
   if (!s) {
     if (scrErr[ev]) { el.classList.add("err"); el.textContent = t("scrErr"); }
-    else { el.classList.add("loading"); el.textContent = ev === "444" || ev === "444bf" ? t("gen444") : ev === "333mbf" ? t("genMbf", { n: S.settings.mbfN }) : t("genScr"); }
+    else { el.classList.add("loading"); el.textContent = CUBE_N(ev) === 4 ? t("gen444") : ev === "333mbf" ? t("genMbf", { n: S.settings.mbfN }) : t("genScr"); }
   } else if (ev === "333mbf") {
     el.innerHTML = "<ol>" + s.list.map((x, k) => `<li data-k="${k}">${mvSpans(x)}</li>`).join("") + "</ol>";
+  } else if (s.items) {
+    el.innerHTML = `<ul class="rel">` + s.items.map((x, k) => `<li data-k="${k}"${k === V3.k ? ' class="on"' : ""}><b>${esc(EV_NAME[x.ev])}</b><span>${mvSpans(x.moves.replace(/\s*\n\s*/g, " "))}</span></li>`).join("") + "</ul>";
   } else el.innerHTML = mvSpans(s.moves);
   scrHover = null; renderPreview(ev, s);
   const h = scrHist[ev]; $("prevScr").disabled = !(h && h.length);
@@ -16620,7 +16802,7 @@ $("chartWrap").addEventListener("pointerleave", () => { $("tip").hidden = true; 
 /* ---------- competition simulator ---------- */
 const COMP_DEF = { ev: "333", fmt: "ao5", waitMin: 60, waitMax: 120, callOn: true, callSec: 60, insp: true, mode: "timer", bg: "off", vol: 0.5, limit: 0 };
 const COMP_N = { ao5: 5, mo3: 3, bo3: 3, bo1: 1 };
-const defFmt = ev => ["666", "777", "333fm"].includes(ev) ? "mo3" : ["333bf", "444bf", "555bf"].includes(ev) ? "bo3" : ev === "333mbf" ? "bo1" : "ao5";
+const defFmt = ev => ["666", "777", "333fm"].includes(ev) || RELAY[ev] ? "mo3" : ev === "333mbf" ? "bo1" : BLD.has(ev) && ev !== "333tbf" ? "bo3" : "ao5";
 const compCfg = () => Object.assign({}, COMP_DEF, S.settings.comp || {});
 const compResult = (fmtId, sv) => fmtId === "ao5" ? avgOf(sv) : fmtId === "mo3" ? meanOf(sv) : minOf(sv.map(eff));
 let C = null;                      // running simulation
@@ -16717,7 +16899,7 @@ function renderComp() {
     el.innerHTML = `<div class="cv-wrap">
       <h2 class="cv-h">${esc(t("compTitle"))}</h2>
       <div class="cv-form">
-        ${cvRow(t("event"), "", `<select id="cEv">${EVENTS.map(([id, n]) => `<option value="${id}"${id === c.ev ? " selected" : ""}>${n}</option>`).join("")}</select>`)}
+        ${cvRow(t("event"), "", `<select id="cEv">${EV_GROUPS.map(([k, l]) => `<optgroup label="${esc(t(k))}">${l.map(([id, n]) => `<option value="${id}"${id === c.ev ? " selected" : ""}>${n}</option>`).join("")}</optgroup>`).join("")}</select>`)}
         ${cvRow(t("compFormat"), "", segH("cFmt", [["ao5", "ao5"], ["mo3", "mo3"], ["bo3", "bo3"], ["bo1", "bo1"]], c.fmt))}
         ${cvRow(t("compWait"), t("compWaitSub"), `<input type="number" id="cWMin" min="0" max="3600" value="${c.waitMin}"> – <input type="number" id="cWMax" min="0" max="3600" value="${c.waitMax}"> s`)}
         ${cvRow(t("compCall"), t("compCallSub"), `<input type="number" id="cCallSec" min="5" max="600" value="${c.callSec}"> s <input type="checkbox" class="switch" id="cCallOn"${c.callOn ? " checked" : ""}>`)}
@@ -16743,7 +16925,7 @@ function renderComp() {
     case "prep": body = `<div class="cv-sub">${esc(t("compPreparing"))}</div>`; btns = `<button type="button" class="btn" data-a="cancel">${esc(t("cancel"))}</button>`; break;
     case "scr": {
       const s = C.scr[C.i];
-      body = `<div class="cv-scr">${C.cfg.ev === "333mbf" && s.list ? `<ol>${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : esc(s.moves)}</div>`;
+      body = `<div class="cv-scr">${C.cfg.ev === "333mbf" && s.list ? `<ol>${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : s.items ? `<div class="cv-rel">${esc(s.moves)}</div>` : esc(s.moves)}</div>`;
       btns = `<button type="button" class="btn" data-a="cancel">${esc(t("cancel"))}</button><button type="button" class="btn accent" data-a="covered">${esc(t("cubeCovered"))} ${advKeys()}</button>`; break;
     }
     case "wait": body = `<div class="cv-msg">${esc(t("compWaiting"))}</div><div class="cv-sub">${esc(t("compWaitingSub"))}</div>`; btns = `<button type="button" class="btn" data-a="cancel">${esc(t("cancel"))}</button>`; break;
@@ -17118,11 +17300,27 @@ $("decBtn").addEventListener("click", e => {
   if (st === "idle") showResult();
   renderAll(); if (curTab === "comp") renderComp();
 });
-$("evSel").innerHTML = EVENTS.map(([id, n]) => `<option value="${id}">${n}</option>`).join("");
+const evDlg = $("evDlg");
+function evTab(g) {
+  document.querySelectorAll("#evTabs button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.g === g));
+  $("evGrid").innerHTML = EV_GROUPS[g][1].map(([id, n, list]) => `<button type="button" data-ev="${id}" aria-pressed="${id === S.settings.ev}"${list && list.length > 6 ? ' class="full"' : ""}>${esc(n)}${list && list.length > 6 ? `<small>${esc(relText(list))}</small>` : ""}</button>`).join("");
+  $("evNote").hidden = g !== 2;
+}
+const relText = list => { const c = new Map(); list.forEach(e => c.set(e, (c.get(e) || 0) + 1)); return [...c].map(([e, n]) => (n > 1 ? n + "× " : "") + EV_NAME[e]).join(", "); };
+$("evSel").addEventListener("click", () => {
+  if (st !== "idle" || S.cs) return;
+  evTab(Math.max(0, EV_GROUPS.findIndex(([, l]) => l.some(x => x[0] === S.settings.ev)))); evDlg.showModal();
+});
+$("evTabs").addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (b) evTab(+b.dataset.g); });
+evDlg.addEventListener("click", e => {
+  if (e.target === evDlg) { evDlg.close(); return; }
+  const b = e.target.closest("button[data-ev]"); if (!b) return;
+  evDlg.close(); $("evSel").blur(); pickEvent(b.dataset.ev);
+});
 $("optLang").innerHTML = LANGS.map(([code, name]) => `<option value="${code}">${name}</option>`).join("");
 function applySettingsUI() {
   syncDecBtn();
-  $("evSel").value = S.settings.ev;
+  $("evSel").textContent = evName();
   $("mbfN").hidden = S.settings.ev !== "333mbf"; $("mbfN").value = S.settings.mbfN;
   $("inspBtn").setAttribute("aria-pressed", S.settings.insp);
   $("modeTimer").setAttribute("aria-pressed", S.settings.mode === "timer");
@@ -17139,12 +17337,11 @@ function relabel() {               // re-render every piece of text in the chose
   armBtn($("clearSess"), t("clear"), t("confirm"), clearEvent);
   applySettingsUI(); renderAll(); renderScramble(); showResult();
 }
-$("evSel").onchange = e => {
-  e.target.blur();
-  if (st !== "idle" || S.cs) { e.target.value = S.settings.ev; return; }
-  S.settings.ev = e.target.value; openRow = null; persist("meta");
+function pickEvent(ev) {
+  if (st !== "idle" || S.cs || ev === S.settings.ev) return;
+  S.settings.ev = ev; openRow = null; persist("meta");
   applySettingsUI(); renderAll(); showResult(); ensureCurrent();
-};
+}
 $("mbfN").addEventListener("change", e => {
   const n = Math.max(2, Math.min(60, Math.round(+e.target.value || 2)));
   e.target.value = n; e.target.blur();
