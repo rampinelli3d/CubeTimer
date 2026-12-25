@@ -146,21 +146,35 @@ header .more-btn{display:none}
 .smart-info b{color:var(--ink);font-weight:500}
 .info-smart:empty{display:none}
 .rp-open{align-self:flex-start}
-.rp{gap:12px}
+#rpDlg{width:min(760px,calc(100% - 32px))}
+.rp{gap:14px}
+.rp-strip{position:relative;height:44px;overflow:hidden;border-block:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.rp-strip::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent)}
+.rp-in{position:absolute;left:50%;top:0;bottom:0;will-change:transform}
+.rp-in b{position:absolute;top:10px;transform:translateX(-50%);font-family:var(--f-num);font-size:17px;font-weight:500;line-height:24px}
+.rp-in .rot{color:var(--accent);font-style:italic;font-size:14px;top:-3px}
+.rp-sg{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--hold) 16%,transparent);text-align:center}
+.rp-sg em{font-style:normal;font-size:12px;line-height:44px;color:var(--hold)}
+.rp-copy{align-self:flex-start}
+@media (max-width:760px){
+  #rpDlg{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+  #rpDlg .rp{height:100%;box-sizing:border-box;padding:14px}
+  #rpDlg .rp-view{flex:1;height:auto;min-height:180px}
+  #rpDlg .rp-moves{max-height:78px}
+}
 .rp-head,.rp-ctl{display:flex;align-items:center;gap:10px}
 .rp-head h3{flex:1;margin:0}
-.rp-view{position:relative;height:min(300px,40vh)}
+.rp-view{position:relative;height:min(380px,42vh)}
 .rp-view canvas{position:absolute;inset:0;width:100%;height:100%}
 .rp-time,.rp-now{position:absolute;top:0;font-family:var(--f-num);font-size:22px;font-variant-numeric:tabular-nums}
 .rp-time{left:0}
 .rp-now{right:0;color:var(--hold)}
-.rp-bar{position:relative;height:46px;border-radius:6px;background:var(--surface-2);overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.rp-bar{position:relative;height:40px;flex:none;border-radius:6px;background:var(--surface-2);overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .rp-bar>*{position:absolute;pointer-events:none}
-.rp-bar i{bottom:0;width:1px;height:13px;background:var(--ink);opacity:.55}
 .rp-ph{top:0;height:18px;overflow:hidden;font-size:11px;line-height:18px;text-align:center;color:var(--muted);border-left:1px solid var(--line)}
 .rp-ph b{font-weight:500}
 .rp-gap{top:18px;bottom:0;background:color-mix(in srgb,var(--hold) 24%,transparent);text-align:center}
-.rp-gap em{font-style:normal;font-size:10.5px;line-height:15px;color:var(--hold)}
+.rp-gap em{font-style:normal;font-size:11px;line-height:22px;color:var(--hold)}
 .rp-pos{top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent)}
 .rp-ctl #rpPlay{min-width:46px;justify-content:center}
 .rp-info{flex:1;font-size:12.5px;color:var(--muted);line-height:1.35}
@@ -770,9 +784,11 @@ body.solving .fade{opacity:0;pointer-events:none}
   <form class="dlg rp" method="dialog">
     <div class="rp-head"><h3 id="rpTitle"></h3><button class="btn sm-b" value="ok" data-i18n="close">Close</button></div>
     <div class="rp-view"><canvas id="rpCv"></canvas><span id="rpTime" class="rp-time"></span><span id="rpGap" class="rp-now"></span></div>
+    <div class="rp-strip" id="rpStrip"></div>
     <div class="rp-bar" id="rpBar"></div>
     <div class="rp-ctl"><button type="button" class="btn accent" id="rpPlay">▶</button><div class="seg mini-seg" role="group" id="rpSpeed"><button type="button" data-s="0.5" aria-pressed="false">0.5×</button><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="2" aria-pressed="false">2×</button></div><span id="rpInfo" class="rp-info"></span></div>
     <div class="rp-moves" id="rpMoves"></div>
+    <button type="button" class="sm-all rp-copy" id="rpCopy" data-i18n="rpData">Copy solve data</button>
   </form>
 </dialog>
 <dialog id="smMenu" aria-labelledby="smMenuT">
@@ -14837,7 +14853,7 @@ en: {
   genScr: "Generating scramble…", gen444: "Generating scramble… the first 4x4 one takes a few seconds", genMbf: "Generating {n} scrambles…", scrErr: "Couldn't generate a scramble for this event. Use New scramble to try again.",
   copyScr: "Copy scramble", newScr: "New scramble", time: "Time",
   stats: "Statistics", statPeriod: "Statistics period", allTime: "All-time", current: "Current", best: "Best",
-  vizLabel: "Scrambled state and progress", smInsp: "inspection", smNoRot: "no rotation", rpPauses: "Pauses over {s} s: {n} · {t} s ({p}%)", mbAvg: "Averages", optMethod: "Solving method", optMethodSub: "How the split of a smart cube solve is shown", methodAuto: "Detect", smNoSplit: "The split shows up after a solve with the smart cube", tabOff: "Official", tabUnoff: "Unofficial", tabRel: "Relays", relNote: "One time for all the puzzles, solved in any order, with a single inspection. Click a line of the scramble to see that puzzle.", stateAfter: "State after scramble", cubeOf: "cube 1 of {n}", loading: "Loading…", netAria: "Cube net after the scramble (green front, white top)", progress: "Progress",
+  vizLabel: "Scrambled state and progress", rpData: "Copy solve data", smInsp: "inspection", smNoRot: "no rotation", rpPauses: "Pauses over {s} s: {n} · {t} s ({p}%)", mbAvg: "Averages", optMethod: "Solving method", optMethodSub: "How the split of a smart cube solve is shown", methodAuto: "Detect", smNoSplit: "The split shows up after a solve with the smart cube", tabOff: "Official", tabUnoff: "Unofficial", tabRel: "Relays", relNote: "One time for all the puzzles, solved in any order, with a single inspection. Click a line of the scramble to see that puzzle.", stateAfter: "State after scramble", cubeOf: "cube 1 of {n}", loading: "Loading…", netAria: "Cube net after the scramble (green front, white top)", progress: "Progress",
   times: "Times", copyList: "Copy list",
   syncCloud: "Saved to your account", syncLocal: "Saved in this browser", syncErr: "Couldn't save to your account — saved in this browser", syncQuota: "Storage limit reached",
   nTimes: { one: "{n} time", other: "{n} times" },
@@ -14880,7 +14896,7 @@ pt: {
   genScr: "Gerando scramble…", gen444: "Gerando scramble… o primeiro de 4x4 leva alguns segundos", genMbf: "Gerando {n} scrambles…", scrErr: "Não consegui gerar o scramble desta modalidade. Use Novo scramble para tentar de novo.",
   copyScr: "Copiar scramble", newScr: "Novo scramble", time: "Tempo",
   stats: "Estatísticas", statPeriod: "Período das estatísticas", allTime: "Geral", current: "Atual", best: "Melhor",
-  vizLabel: "Estado embaralhado e evolução", smInsp: "inspeção", smNoRot: "nenhuma rotação", rpPauses: "Pausas acima de {s} s: {n} · {t} s ({p}%)", mbAvg: "Médias", optMethod: "Método de resolução", optMethodSub: "Define a divisão de tempos das solves com o smart cube", methodAuto: "Detectar", smNoSplit: "A divisão aparece depois de uma solve com o smart cube", tabOff: "Oficiais", tabUnoff: "Não oficiais", tabRel: "Relays", relNote: "Um tempo só para todos os puzzles, em qualquer ordem, com uma única inspeção. Clique numa linha do scramble para ver aquele puzzle.", stateAfter: "Estado após o scramble", cubeOf: "cubo 1 de {n}", loading: "Carregando…", netAria: "Planificação do cubo após o scramble (verde na frente, branco em cima)", progress: "Evolução",
+  vizLabel: "Estado embaralhado e evolução", rpData: "Copiar dados da solve", smInsp: "inspeção", smNoRot: "nenhuma rotação", rpPauses: "Pausas acima de {s} s: {n} · {t} s ({p}%)", mbAvg: "Médias", optMethod: "Método de resolução", optMethodSub: "Define a divisão de tempos das solves com o smart cube", methodAuto: "Detectar", smNoSplit: "A divisão aparece depois de uma solve com o smart cube", tabOff: "Oficiais", tabUnoff: "Não oficiais", tabRel: "Relays", relNote: "Um tempo só para todos os puzzles, em qualquer ordem, com uma única inspeção. Clique numa linha do scramble para ver aquele puzzle.", stateAfter: "Estado após o scramble", cubeOf: "cubo 1 de {n}", loading: "Carregando…", netAria: "Planificação do cubo após o scramble (verde na frente, branco em cima)", progress: "Evolução",
   times: "Tempos", copyList: "Copiar lista",
   syncCloud: "Salvo na sua conta", syncLocal: "Salvo neste navegador", syncErr: "Falha ao salvar na conta — salvo neste navegador", syncQuota: "Limite de armazenamento atingido",
   nTimes: { one: "{n} tempo", other: "{n} tempos" },
@@ -14923,7 +14939,7 @@ es: {
   genScr: "Generando scramble…", gen444: "Generando scramble… el primero de 4x4 tarda unos segundos", genMbf: "Generando {n} scrambles…", scrErr: "No se pudo generar el scramble de esta modalidad. Usa Nuevo scramble para intentarlo de nuevo.",
   copyScr: "Copiar scramble", newScr: "Nuevo scramble", time: "Tiempo",
   stats: "Estadísticas", statPeriod: "Periodo de las estadísticas", allTime: "Histórico", current: "Actual", best: "Mejor",
-  vizLabel: "Estado mezclado y evolución", smInsp: "inspección", smNoRot: "sin rotación", rpPauses: "Pausas de más de {s} s: {n} · {t} s ({p}%)", mbAvg: "Medias", optMethod: "Método de resolución", optMethodSub: "Define la división de tiempos de los solves con smart cube", methodAuto: "Detectar", smNoSplit: "La división aparece después de un solve con el smart cube", tabOff: "Oficiales", tabUnoff: "No oficiales", tabRel: "Relays", relNote: "Un solo tiempo para todos los puzzles, en cualquier orden, con una única inspección. Haz clic en una línea del scramble para ver ese puzzle.", stateAfter: "Estado tras el scramble", cubeOf: "cubo 1 de {n}", loading: "Cargando…", netAria: "Desarrollo del cubo tras el scramble (verde al frente, blanco arriba)", progress: "Evolución",
+  vizLabel: "Estado mezclado y evolución", rpData: "Copiar datos del solve", smInsp: "inspección", smNoRot: "sin rotación", rpPauses: "Pausas de más de {s} s: {n} · {t} s ({p}%)", mbAvg: "Medias", optMethod: "Método de resolución", optMethodSub: "Define la división de tiempos de los solves con smart cube", methodAuto: "Detectar", smNoSplit: "La división aparece después de un solve con el smart cube", tabOff: "Oficiales", tabUnoff: "No oficiales", tabRel: "Relays", relNote: "Un solo tiempo para todos los puzzles, en cualquier orden, con una única inspección. Haz clic en una línea del scramble para ver ese puzzle.", stateAfter: "Estado tras el scramble", cubeOf: "cubo 1 de {n}", loading: "Cargando…", netAria: "Desarrollo del cubo tras el scramble (verde al frente, blanco arriba)", progress: "Evolución",
   times: "Tiempos", copyList: "Copiar lista",
   syncCloud: "Guardado en tu cuenta", syncLocal: "Guardado en este navegador", syncErr: "No se pudo guardar en tu cuenta — guardado en este navegador", syncQuota: "Límite de almacenamiento alcanzado",
   nTimes: { one: "{n} tiempo", other: "{n} tiempos" },
@@ -14966,7 +14982,7 @@ fr: {
   genScr: "Génération du mélange…", gen444: "Génération du mélange… le premier 4x4 prend quelques secondes", genMbf: "Génération de {n} mélanges…", scrErr: "Impossible de générer un mélange pour cette épreuve. Utilisez Nouveau mélange pour réessayer.",
   copyScr: "Copier le mélange", newScr: "Nouveau mélange", time: "Temps",
   stats: "Statistiques", statPeriod: "Période des statistiques", allTime: "Global", current: "Actuel", best: "Meilleur",
-  vizLabel: "État mélangé et progression", smInsp: "inspection", smNoRot: "aucune rotation", rpPauses: "Pauses de plus de {s} s : {n} · {t} s ({p} %)", mbAvg: "Moyennes", optMethod: "Méthode de résolution", optMethodSub: "Définit le découpage des solves au smart cube", methodAuto: "Détecter", smNoSplit: "Le découpage apparaît après un solve au smart cube", tabOff: "Officielles", tabUnoff: "Non officielles", tabRel: "Relais", relNote: "Un seul temps pour tous les puzzles, dans n'importe quel ordre, avec une seule inspection. Cliquez sur une ligne du mélange pour voir ce puzzle.", stateAfter: "État après le mélange", cubeOf: "cube 1 sur {n}", loading: "Chargement…", netAria: "Patron du cube après le mélange (vert devant, blanc dessus)", progress: "Progression",
+  vizLabel: "État mélangé et progression", rpData: "Copier les données du solve", smInsp: "inspection", smNoRot: "aucune rotation", rpPauses: "Pauses de plus de {s} s : {n} · {t} s ({p} %)", mbAvg: "Moyennes", optMethod: "Méthode de résolution", optMethodSub: "Définit le découpage des solves au smart cube", methodAuto: "Détecter", smNoSplit: "Le découpage apparaît après un solve au smart cube", tabOff: "Officielles", tabUnoff: "Non officielles", tabRel: "Relais", relNote: "Un seul temps pour tous les puzzles, dans n'importe quel ordre, avec une seule inspection. Cliquez sur une ligne du mélange pour voir ce puzzle.", stateAfter: "État après le mélange", cubeOf: "cube 1 sur {n}", loading: "Chargement…", netAria: "Patron du cube après le mélange (vert devant, blanc dessus)", progress: "Progression",
   times: "Temps", copyList: "Copier la liste",
   syncCloud: "Enregistré dans votre compte", syncLocal: "Enregistré dans ce navigateur", syncErr: "Échec de l’enregistrement dans votre compte — enregistré dans ce navigateur", syncQuota: "Limite de stockage atteinte",
   nTimes: { one: "{n} temps", other: "{n} temps" },
@@ -15009,7 +15025,7 @@ de: {
   genScr: "Scramble wird erzeugt…", gen444: "Scramble wird erzeugt… der erste 4x4 dauert ein paar Sekunden", genMbf: "{n} Scrambles werden erzeugt…", scrErr: "Für diese Disziplin konnte kein Scramble erzeugt werden. Mit Neuer Scramble erneut versuchen.",
   copyScr: "Scramble kopieren", newScr: "Neuer Scramble", time: "Zeit",
   stats: "Statistiken", statPeriod: "Zeitraum der Statistiken", allTime: "Gesamt", current: "Aktuell", best: "Bestwert",
-  vizLabel: "Verdrehter Zustand und Verlauf", smInsp: "Inspektion", smNoRot: "keine Drehung", rpPauses: "Pausen über {s} s: {n} · {t} s ({p} %)", mbAvg: "Schnitte", optMethod: "Lösungsmethode", optMethodSub: "Bestimmt die Zwischenzeiten der Smart-Cube-Solves", methodAuto: "Erkennen", smNoSplit: "Die Zwischenzeiten erscheinen nach einem Solve mit dem Smart Cube", tabOff: "Offiziell", tabUnoff: "Inoffiziell", tabRel: "Relays", relNote: "Eine Zeit für alle Puzzles, in beliebiger Reihenfolge, mit einer einzigen Inspektion. Klicke auf eine Zeile des Scrambles, um dieses Puzzle zu sehen.", stateAfter: "Zustand nach dem Scramble", cubeOf: "Würfel 1 von {n}", loading: "Wird geladen…", netAria: "Würfelnetz nach dem Scramble (Grün vorne, Weiß oben)", progress: "Verlauf",
+  vizLabel: "Verdrehter Zustand und Verlauf", rpData: "Solve-Daten kopieren", smInsp: "Inspektion", smNoRot: "keine Drehung", rpPauses: "Pausen über {s} s: {n} · {t} s ({p} %)", mbAvg: "Schnitte", optMethod: "Lösungsmethode", optMethodSub: "Bestimmt die Zwischenzeiten der Smart-Cube-Solves", methodAuto: "Erkennen", smNoSplit: "Die Zwischenzeiten erscheinen nach einem Solve mit dem Smart Cube", tabOff: "Offiziell", tabUnoff: "Inoffiziell", tabRel: "Relays", relNote: "Eine Zeit für alle Puzzles, in beliebiger Reihenfolge, mit einer einzigen Inspektion. Klicke auf eine Zeile des Scrambles, um dieses Puzzle zu sehen.", stateAfter: "Zustand nach dem Scramble", cubeOf: "Würfel 1 von {n}", loading: "Wird geladen…", netAria: "Würfelnetz nach dem Scramble (Grün vorne, Weiß oben)", progress: "Verlauf",
   times: "Zeiten", copyList: "Liste kopieren",
   syncCloud: "In deinem Konto gespeichert", syncLocal: "In diesem Browser gespeichert", syncErr: "Speichern im Konto fehlgeschlagen — in diesem Browser gespeichert", syncQuota: "Speicherlimit erreicht",
   nTimes: { one: "{n} Zeit", other: "{n} Zeiten" },
@@ -15052,7 +15068,7 @@ it: {
   genScr: "Generazione scramble…", gen444: "Generazione scramble… il primo 4x4 richiede qualche secondo", genMbf: "Generazione di {n} scramble…", scrErr: "Impossibile generare lo scramble per questa categoria. Usa Nuovo scramble per riprovare.",
   copyScr: "Copia scramble", newScr: "Nuovo scramble", time: "Tempo",
   stats: "Statistiche", statPeriod: "Periodo delle statistiche", allTime: "Totale", current: "Attuale", best: "Migliore",
-  vizLabel: "Stato mescolato e andamento", smInsp: "ispezione", smNoRot: "nessuna rotazione", rpPauses: "Pause oltre {s} s: {n} · {t} s ({p}%)", mbAvg: "Medie", optMethod: "Metodo di risoluzione", optMethodSub: "Definisce la suddivisione dei solve con lo smart cube", methodAuto: "Rileva", smNoSplit: "La suddivisione appare dopo un solve con lo smart cube", tabOff: "Ufficiali", tabUnoff: "Non ufficiali", tabRel: "Relay", relNote: "Un solo tempo per tutti i puzzle, in qualsiasi ordine, con una sola ispezione. Clicca su una riga dello scramble per vedere quel puzzle.", stateAfter: "Stato dopo lo scramble", cubeOf: "cubo 1 di {n}", loading: "Caricamento…", netAria: "Sviluppo del cubo dopo lo scramble (verde davanti, bianco sopra)", progress: "Andamento",
+  vizLabel: "Stato mescolato e andamento", rpData: "Copia i dati del solve", smInsp: "ispezione", smNoRot: "nessuna rotazione", rpPauses: "Pause oltre {s} s: {n} · {t} s ({p}%)", mbAvg: "Medie", optMethod: "Metodo di risoluzione", optMethodSub: "Definisce la suddivisione dei solve con lo smart cube", methodAuto: "Rileva", smNoSplit: "La suddivisione appare dopo un solve con lo smart cube", tabOff: "Ufficiali", tabUnoff: "Non ufficiali", tabRel: "Relay", relNote: "Un solo tempo per tutti i puzzle, in qualsiasi ordine, con una sola ispezione. Clicca su una riga dello scramble per vedere quel puzzle.", stateAfter: "Stato dopo lo scramble", cubeOf: "cubo 1 di {n}", loading: "Caricamento…", netAria: "Sviluppo del cubo dopo lo scramble (verde davanti, bianco sopra)", progress: "Andamento",
   times: "Tempi", copyList: "Copia elenco",
   syncCloud: "Salvato nel tuo account", syncLocal: "Salvato in questo browser", syncErr: "Salvataggio nell’account non riuscito — salvato in questo browser", syncQuota: "Limite di archiviazione raggiunto",
   nTimes: { one: "{n} tempo", other: "{n} tempi" },
@@ -15095,7 +15111,7 @@ ru: {
   genScr: "Генерация скрамбла…", gen444: "Генерация скрамбла… первый 4x4 занимает несколько секунд", genMbf: "Генерация скрамблов: {n}…", scrErr: "Не удалось сгенерировать скрамбл для этой дисциплины. Нажмите «Новый скрамбл», чтобы попробовать снова.",
   copyScr: "Копировать скрамбл", newScr: "Новый скрамбл", time: "Время",
   stats: "Статистика", statPeriod: "Период статистики", allTime: "За всё время", current: "Текущее", best: "Лучшее",
-  vizLabel: "Состояние после скрамбла и прогресс", smInsp: "инспекция", smNoRot: "без вращений", rpPauses: "Паузы дольше {s} с: {n} · {t} с ({p}%)", mbAvg: "Средние", optMethod: "Метод сборки", optMethodSub: "Определяет разбивку сборок на умном кубе", methodAuto: "Определять", smNoSplit: "Разбивка появится после сборки на умном кубе", tabOff: "Официальные", tabUnoff: "Неофициальные", tabRel: "Эстафеты", relNote: "Одно время на все головоломки, в любом порядке, с одной инспекцией. Нажмите на строку скрамбла, чтобы увидеть эту головоломку.", stateAfter: "Состояние после скрамбла", cubeOf: "кубик 1 из {n}", loading: "Загрузка…", netAria: "Развёртка кубика после скрамбла (зелёный спереди, белый сверху)", progress: "Прогресс",
+  vizLabel: "Состояние после скрамбла и прогресс", rpData: "Копировать данные сборки", smInsp: "инспекция", smNoRot: "без вращений", rpPauses: "Паузы дольше {s} с: {n} · {t} с ({p}%)", mbAvg: "Средние", optMethod: "Метод сборки", optMethodSub: "Определяет разбивку сборок на умном кубе", methodAuto: "Определять", smNoSplit: "Разбивка появится после сборки на умном кубе", tabOff: "Официальные", tabUnoff: "Неофициальные", tabRel: "Эстафеты", relNote: "Одно время на все головоломки, в любом порядке, с одной инспекцией. Нажмите на строку скрамбла, чтобы увидеть эту головоломку.", stateAfter: "Состояние после скрамбла", cubeOf: "кубик 1 из {n}", loading: "Загрузка…", netAria: "Развёртка кубика после скрамбла (зелёный спереди, белый сверху)", progress: "Прогресс",
   times: "Результаты", copyList: "Копировать список",
   syncCloud: "Сохранено в аккаунте", syncLocal: "Сохранено в этом браузере", syncErr: "Не удалось сохранить в аккаунте — сохранено в этом браузере", syncQuota: "Достигнут лимит хранилища",
   nTimes: { one: "{n} результат", few: "{n} результата", many: "{n} результатов", other: "{n} результата" },
@@ -15138,7 +15154,7 @@ ja: {
   genScr: "スクランブルを生成中…", gen444: "スクランブルを生成中…最初の4x4は数秒かかります", genMbf: "スクランブルを{n}個生成中…", scrErr: "この種目のスクランブルを生成できませんでした。「新しいスクランブル」で再試行してください。",
   copyScr: "スクランブルをコピー", newScr: "新しいスクランブル", time: "タイム",
   stats: "統計", statPeriod: "統計の期間", allTime: "全期間", current: "現在", best: "ベスト",
-  vizLabel: "スクランブル後の状態と推移", smInsp: "インスペクション", smNoRot: "持ち替えなし", rpPauses: "{s}秒以上の停止: {n}回 · {t}秒 ({p}%)", mbAvg: "平均", optMethod: "解法", optMethodSub: "スマートキューブのソルブの分割表示に使います", methodAuto: "自動判定", smNoSplit: "スマートキューブでソルブすると分割が表示されます", tabOff: "公式", tabUnoff: "非公式", tabRel: "リレー", relNote: "すべてのパズルを好きな順で解き、タイムは1つ、インスペクションも1回です。スクランブルの行をクリックするとそのパズルを表示します。", stateAfter: "スクランブル後の状態", cubeOf: "キューブ 1 / {n}", loading: "読み込み中…", netAria: "スクランブル後のキューブ展開図（緑が前、白が上）", progress: "推移",
+  vizLabel: "スクランブル後の状態と推移", rpData: "ソルブのデータをコピー", smInsp: "インスペクション", smNoRot: "持ち替えなし", rpPauses: "{s}秒以上の停止: {n}回 · {t}秒 ({p}%)", mbAvg: "平均", optMethod: "解法", optMethodSub: "スマートキューブのソルブの分割表示に使います", methodAuto: "自動判定", smNoSplit: "スマートキューブでソルブすると分割が表示されます", tabOff: "公式", tabUnoff: "非公式", tabRel: "リレー", relNote: "すべてのパズルを好きな順で解き、タイムは1つ、インスペクションも1回です。スクランブルの行をクリックするとそのパズルを表示します。", stateAfter: "スクランブル後の状態", cubeOf: "キューブ 1 / {n}", loading: "読み込み中…", netAria: "スクランブル後のキューブ展開図（緑が前、白が上）", progress: "推移",
   times: "タイム", copyList: "リストをコピー",
   syncCloud: "アカウントに保存済み", syncLocal: "このブラウザに保存済み", syncErr: "アカウントに保存できませんでした — このブラウザに保存済み", syncQuota: "保存容量の上限に達しました",
   nTimes: { other: "{n}件" },
@@ -15181,7 +15197,7 @@ zh: {
   genScr: "正在生成打乱…", gen444: "正在生成打乱…第一个 4x4 需要几秒", genMbf: "正在生成 {n} 个打乱…", scrErr: "无法生成该项目的打乱。点“新打乱”重试。",
   copyScr: "复制打乱", newScr: "新打乱", time: "成绩",
   stats: "统计", statPeriod: "统计范围", allTime: "全部", current: "当前", best: "最佳",
-  vizLabel: "打乱后状态与趋势", smInsp: "观察", smNoRot: "无转体", rpPauses: "超过 {s} 秒的停顿：{n} 次 · {t} 秒（{p}%）", mbAvg: "平均", optMethod: "还原方法", optMethodSub: "决定智能魔方成绩的分段方式", methodAuto: "自动识别", smNoSplit: "用智能魔方还原后显示分段", tabOff: "官方", tabUnoff: "非官方", tabRel: "连拧", relNote: "所有魔方合计一个成绩，顺序不限，只观察一次。点击打乱中的一行可查看对应的魔方。", stateAfter: "打乱后的状态", cubeOf: "第 1 个，共 {n} 个", loading: "加载中…", netAria: "打乱后的魔方展开图（绿色朝前，白色朝上）", progress: "趋势",
+  vizLabel: "打乱后状态与趋势", rpData: "复制还原数据", smInsp: "观察", smNoRot: "无转体", rpPauses: "超过 {s} 秒的停顿：{n} 次 · {t} 秒（{p}%）", mbAvg: "平均", optMethod: "还原方法", optMethodSub: "决定智能魔方成绩的分段方式", methodAuto: "自动识别", smNoSplit: "用智能魔方还原后显示分段", tabOff: "官方", tabUnoff: "非官方", tabRel: "连拧", relNote: "所有魔方合计一个成绩，顺序不限，只观察一次。点击打乱中的一行可查看对应的魔方。", stateAfter: "打乱后的状态", cubeOf: "第 1 个，共 {n} 个", loading: "加载中…", netAria: "打乱后的魔方展开图（绿色朝前，白色朝上）", progress: "趋势",
   times: "成绩", copyList: "复制列表",
   syncCloud: "已保存到你的账户", syncLocal: "已保存在此浏览器", syncErr: "无法保存到账户 — 已保存在此浏览器", syncQuota: "已达到存储上限",
   nTimes: { other: "{n} 条成绩" },
@@ -15224,7 +15240,7 @@ ko: {
   genScr: "스크램블 생성 중…", gen444: "스크램블 생성 중… 첫 4x4는 몇 초 걸립니다", genMbf: "스크램블 {n}개 생성 중…", scrErr: "이 종목의 스크램블을 만들지 못했습니다. 새 스크램블로 다시 시도하세요.",
   copyScr: "스크램블 복사", newScr: "새 스크램블", time: "기록",
   stats: "통계", statPeriod: "통계 기간", allTime: "전체", current: "현재", best: "최고",
-  vizLabel: "스크램블 상태와 추이", smInsp: "인스펙션", smNoRot: "회전 없음", rpPauses: "{s}초 이상 멈춤: {n}회 · {t}초 ({p}%)", mbAvg: "평균", optMethod: "해법", optMethodSub: "스마트 큐브 솔브의 구간 표시 방식", methodAuto: "자동 감지", smNoSplit: "스마트 큐브로 솔브하면 구간이 표시됩니다", tabOff: "공식", tabUnoff: "비공식", tabRel: "릴레이", relNote: "모든 퍼즐을 원하는 순서로 풀고 기록은 하나, 인스펙션도 한 번입니다. 스크램블 줄을 클릭하면 해당 퍼즐이 표시됩니다.", stateAfter: "스크램블 후 상태", cubeOf: "큐브 1 / {n}", loading: "불러오는 중…", netAria: "스크램블 후 큐브 전개도 (초록 앞, 흰색 위)", progress: "추이",
+  vizLabel: "스크램블 상태와 추이", rpData: "솔브 데이터 복사", smInsp: "인스펙션", smNoRot: "회전 없음", rpPauses: "{s}초 이상 멈춤: {n}회 · {t}초 ({p}%)", mbAvg: "평균", optMethod: "해법", optMethodSub: "스마트 큐브 솔브의 구간 표시 방식", methodAuto: "자동 감지", smNoSplit: "스마트 큐브로 솔브하면 구간이 표시됩니다", tabOff: "공식", tabUnoff: "비공식", tabRel: "릴레이", relNote: "모든 퍼즐을 원하는 순서로 풀고 기록은 하나, 인스펙션도 한 번입니다. 스크램블 줄을 클릭하면 해당 퍼즐이 표시됩니다.", stateAfter: "스크램블 후 상태", cubeOf: "큐브 1 / {n}", loading: "불러오는 중…", netAria: "스크램블 후 큐브 전개도 (초록 앞, 흰색 위)", progress: "추이",
   times: "기록", copyList: "목록 복사",
   syncCloud: "계정에 저장됨", syncLocal: "이 브라우저에 저장됨", syncErr: "계정에 저장하지 못했습니다 — 이 브라우저에 저장됨", syncQuota: "저장 용량 한도에 도달했습니다",
   nTimes: { other: "기록 {n}개" },
@@ -16043,7 +16059,9 @@ const GRIP = (() => {
     const D = ms.map(a => ms.map(b => ROT_NAMES[m3key(m3mul(b, m3T(a)))]));                                        // from a to b, as x y z
     const cost = D.map(r => r.map(d => !d.length ? 0 : d.length > 1 ? 5 : d[0][1] === "2" ? 4 : 3));
     const body = [0, 1, 2].map(ax => [0, 1, 2, 3].map(c => ms.map(m => at[m3key(m3mul(m, m3rot(FNORM[ax], -Math.PI / 2 * c)))])));   // the core turns c quarters about its own axis
-    G = { ms, at, D, cost, body };
+    // the grip as a quaternion, and rotations that tip the cube over (anything but y) need far more evidence: a lift to look is not an x
+    const tip = ms.map((a, i) => ms.map((b, j) => D[i][j].some(r => r[0] !== "y") ? 8 : 0)), qs = ms.map(m => { let b = null, bv = 99; for (let w = -2; w <= 2; w++) for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) { const l = Math.hypot(w, x, y, z); if (!l) continue; const q = { w: w / l, x: x / l, y: y / l, z: z / l }, M = qToM(q), e = M.reduce((s, v, i) => s + Math.abs(v - m[i]), 0); if (e < bv - 1e-9) { bv = e; b = q; } } return b; });
+    G = { ms, at, D, cost: cost.map((r, i) => r.map((c, j) => c + tip[i][j])), body, qs };
   };
   const face = (g, f) => { const n = m3vec(G.ms[g], FNORM[f]).map(Math.round); return FNORM.findIndex(v => v.every((c, i) => c === n[i])); };
   const sfx = k => ["", "", "2", "'"][k];
@@ -16058,31 +16076,32 @@ const GRIP = (() => {
     out.forEach(g => { const [a, b] = g.a, s = new Set(); if (a) s.add((4 - a) % 4); if (b) s.add(b); s.delete(0); g.cs = [...s]; });
     return out;
   }
-  function path(gy, gs) {            // the grip at each reading
+  let last = 0;                      // cost of the latest path
+  function path(gy, gs, down, hold) {   // the grip at each reading; down: the face the cross is on, which starts at the bottom and stays there until `hold`
     const n = gy.length, back = [], big = 1e9; let cur = new Float64Array(24), k0 = 0;
     for (let i = 0; i < n; i++) {
       const [t, q] = gy[i], M = qToM(q), dt = Math.min(200, i ? t - gy[i - 1][0] : 60) / 100, em = new Float64Array(24), bk = new Int8Array(24), nx = new Float64Array(24).fill(big);
-      for (let s = 0; s < 24; s++) { const g = G.ms[s]; let tr = 0; for (let j = 0; j < 9; j++) tr += g[j] * M[j]; const an = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) / (Math.PI / 4); em[s] = Math.min(7, an * an) * dt; }
-      if (!i) { for (let s = 0; s < 24; s++) { nx[s] = em[s]; bk[s] = s; } }
+      for (let s = 0; s < 24; s++) { const g = G.ms[s]; let tr = 0; for (let j = 0; j < 9; j++) tr += g[j] * M[j]; const an = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) / (Math.PI / 4); em[s] = (Math.min(7, an * an) + (t > 0 && t <= hold && down != null && face(s, down) !== 3 ? 2 : 0)) * dt; }
+      if (!i) { for (let s = 0; s < 24; s++) { nx[s] = em[s] + (down != null && face(s, down) !== 3 ? 14 : 0); bk[s] = s; } }
       else {
         for (let a = 0; a < 24; a++) for (let b = 0; b < 24; b++) { const c = cur[a] + G.cost[a][b]; if (c < nx[b]) { nx[b] = c; bk[b] = a; } }
         while (k0 < gs.length && gs[k0].t1 + 220 < t) k0++;
         for (let k = k0; k < gs.length && gs[k].t0 - 200 < t; k++) for (const c of gs[k].cs) for (let a = 0; a < 24; a++) {
-          const b = G.body[gs[k].ax][c][a], both = gs[k].a[0] && gs[k].a[1], ud = face(a, gs[k].ax) % 3 === 0, w = cur[a] + (ud ? 2.4 : both ? 0.4 : 1.6); if (w < nx[b]) { nx[b] = w; bk[b] = a; }
+          const b = G.body[gs[k].ax][c][a], both = gs[k].a[0] && gs[k].a[1], ud = face(a, gs[k].ax) % 3 === 0, w = cur[a] + (ud ? 3 : both ? 0.4 : 2.5); if (w < nx[b]) { nx[b] = w; bk[b] = a; }
         }
         for (let s = 0; s < 24; s++) nx[s] += em[s];
       }
       cur = nx; back.push(bk);
     }
-    const r = new Array(n); let s = cur.indexOf(Math.min(...cur)); for (let i = n - 1; i >= 0; i--) { r[i] = s; s = back[i][s]; } return r;
+    last = Math.min(...cur); const r = new Array(n); let s = cur.indexOf(last); for (let i = n - 1; i >= 0; i--) { r[i] = s; s = back[i][s]; } return r;
   }
   // → { v, vc, lead }: the tokens, how many reported turns each covers, and how many of them are inspection rotations
-  function write(ms, ts, gy, n) {
+  function write(ms, ts, gy, n, down, hold, start) {
     if (!G) init();
-    const gs = groups(ms, ts), v = [], vc = [], turns = []; let g = G.at[m3key(M3I)], carry = 0;
-    const put = (x, c) => { v.push(x); vc.push(c); };
+    const gs = groups(ms, ts), v = [], vc = [], rt = [], turns = []; let g = start != null ? start : G.at[m3key(M3I)], carry = 0;
+    const put = (x, c, t) => { v.push(x); vc.push(c); rt.push(t); };
     if (gy && gy.length > 3) {
-      const p = path(gy, gs); g = p[0];
+      const p = path(gy, gs, down, hold); g = p[0];
       for (let i = 1; i < p.length; i++) if (p[i] !== p[i - 1]) turns.push({ t: (gy[i][0] + gy[i - 1][0]) / 2, a: p[i - 1], b: p[i] });
       turns.forEach(k => {             // which turn it belongs to, if any
         let best = null;
@@ -16097,7 +16116,7 @@ const GRIP = (() => {
     let lead = null;
     ev.forEach(({ q, k }) => {
       if (k) { const d = m3mul(G.ms[k.b], m3T(G.ms[k.a])); g = G.at[m3key(m3mul(d, G.ms[g]))]; if (lead != null) ROT_NAMES[m3key(d)].forEach(x => {
-        const j = v.length - 1; if (j >= lead && isRot(v[j]) && v[j][0] === x[0]) { const w = (mvAmt(v[j]) + mvAmt(x)) % 4; if (w) v[j] = x[0] + sfx(w); else { v.pop(); vc.pop(); } } else put(x, 0);
+        const j = v.length - 1; if (j >= lead && isRot(v[j]) && v[j][0] === x[0]) { const w = (mvAmt(v[j]) + mvAmt(x)) % 4; if (w) v[j] = x[0] + sfx(w); else { v.pop(); vc.pop(); rt.pop(); } } else put(x, 0, k.t);
       }); return; }
       if (lead == null) { G.D[G.at[m3key(M3I)]][g].forEach(x => put(x, 0)); lead = v.length; }
       const [a, b] = q.a, vp = face(g, q.ax), vq = (vp + 3) % 6, c = q.c0 || 0, tk = [];
@@ -16113,9 +16132,46 @@ const GRIP = (() => {
       if (tk.length) { tk[0][1] += carry; carry = 0; tk.forEach(x => put(x[0], x[1])); }
     });
     if (carry) for (let i = vc.length - 1; i >= 0; i--) if (vc[i] || !i) { vc[i] += carry; break; }
-    return { v, vc, lead: lead || 0 };
+    return { v, vc, lead: lead || 0, rt: rt.filter((_, i) => i >= (lead || 0) && isRot(v[i])) };
   }
-  return { write };
+  /* How the solver stood is not known for sure: the scramble may end with the cube tilted or turned. So the frame is
+     fitted to the solve itself. The cross face points down on average; the way it faces is tried in 8 directions, each
+     one settled on its own grips, and the one that reads most like a person turning wins (R U F are cheap, B is not). */
+  const EASE = { R: 0, U: 0, F: 0.4, L: 0.6, D: 0.8, B: 2.2, M: 0.3, S: 1.5, E: 4, r: 0.3, l: 1.2, f: 0.6, b: 4, u: 0.8, d: 0.9 };
+  const mean = (l, w) => { const s = { w: 0, x: 0, y: 0, z: 0 }; l.forEach((q, i) => { const k = (q.w * l[0].w + q.x * l[0].x + q.y * l[0].y + q.z * l[0].z < 0 ? -1 : 1) * (w ? w[i] : 1); for (const c in s) s[c] += q[c] * k; }); const n = Math.hypot(s.w, s.x, s.y, s.z) || 1; for (const c in s) s[c] /= n; return s; };
+  const about = (v, a) => ({ w: Math.cos(a / 2), x: v[0] * Math.sin(a / 2), y: v[1] * Math.sin(a / 2), z: v[2] * Math.sin(a / 2) });
+  function fit(ms, ts, gy, n, downs, hold) {
+    if (!G) init();
+    if (!gy || gy.length < 6) {        // no gyroscope: the cross goes to the bottom, and the front is the one that reads best
+      const st = downs.length > 1 ? [G.at[m3key(M3I)]] : G.ms.map((_, i) => i).filter(i => face(i, downs[0]) === 3).sort((a, b) => G.D[G.at[m3key(M3I)]][a].length - G.D[G.at[m3key(M3I)]][b].length);
+      const l = st.map(s => { const r = write(ms, ts, null, n, null, 0, s); return { r, e: r.v.reduce((a, m) => a + (EASE[m[0]] || 0), 0) }; });
+      return Object.assign(l.reduce((a, b) => b.e < a.e - 1e-6 ? b : a).r, { gy: null });
+    }
+    const gs = groups(ms, ts), step = Math.max(1, Math.ceil(gy.length / 700)), thin = gy.filter((_, i) => i % step === 0); let best = null;
+    downs.forEach(down => {
+      const dir = thin.filter(e => e[0] >= 0).map(([, q]) => m3vec(qToM(q), FNORM[down])); if (!dir.length) return;
+      let v = [0, 1, 2].map(i => dir.reduce((s, d) => s + d[i], 0));                                                  // where that face pointed, outliers weighted down
+      for (let k = 0; k < 8; k++) { const l = Math.hypot(...v) || 1; v = v.map(c => c / l); const w = dir.map(d => 1 / Math.max(0.15, Math.hypot(d[0] - v[0], d[1] - v[1], d[2] - v[2]))); v = [0, 1, 2].map(i => dir.reduce((s, d, j) => s + d[i] * w[j], 0)); }
+      const l = Math.hypot(...v) || 1; v = v.map(c => c / l);
+      let ax = [v[2], 0, -v[0]], sn = Math.hypot(...ax); ax = sn < 1e-6 ? [1, 0, 0] : ax.map(c => c / sn);              // v × down
+      const A = about(ax, Math.acos(Math.max(-1, Math.min(1, -v[1]))));
+      const up = m3vec(qToM(A), v)[1] < 0 ? A : about(ax, -Math.acos(Math.max(-1, Math.min(1, -v[1]))));
+      for (let k = 0; k < 8; k++) {
+        let C = qMul(about([0, 1, 0], k * Math.PI / 4), up), g2 = null;
+        for (let it = 0; it < 3; it++) {
+          g2 = thin.map(([t, q]) => [t, qMul(C, q)]); const p = path(g2, gs, down, hold); if (it === 2) break;
+          const off = g2.map(([, q], i) => qMul(G.qs[p[i]], qConj(q))), ok = off.filter(q => qAng(q, { w: 1, x: 0, y: 0, z: 0 }) < 50); if (ok.length < 4) break;
+          C = qMul(mean(ok), C);
+        }
+        const cost = last, r = write(ms, ts, g2, n, down, hold), ease = r.v.reduce((s, m) => s + (EASE[m[0]] || 0), 0);
+        const far = Math.abs(((k * 45 + 180) % 360) - 180), score = cost + ease + (far > 60 ? 5 : 0) + (downs.length > 1 && v[1] > -0.5 ? 10 : 0);                 // the scramble's pose is a hint, not a rule
+        if (!best || score < best.score - 1e-6) best = { score, C, down };
+      }
+    });
+    if (!best) return Object.assign(write(ms, ts, null, n), { gy: null });
+    const g3 = gy.map(([t, q]) => [t, qMul(best.C, q)]); return Object.assign(write(ms, ts, g3, n, best.down, hold), { gy: g3, score: best.score });
+  }
+  return { write, fit };
 })();
 /* the way the cube was held, kept with the solve for the replay: only the readings that a straight line between their
    neighbours would miss by over 4°, 8 characters each (time step of 10 ms, then x y z of the quaternion) */
@@ -16150,14 +16206,25 @@ function smAttach(x) {              // moves, their times (delta-coded) and the 
   const R = SM.rec; SM.rec = null; if (!R || !R.m.length) return;
   let last = 0; const d = R.t.map(v => { const q = Math.max(0, v - last); last = v; return q.toString(36); });
   x.sm = { m: R.m.join(" "), t: d.join(","), ph: R.ph, cf: R.face };
-  x.t0 = t0; Object.defineProperty(x, "t0", { enumerable: false }); smWrite(x, SM.gy);
+  x.t0 = t0; Object.defineProperty(x, "t0", { enumerable: false }); smWrite(x, null);
 }
 function smWrite(x, raw) {           // the solver's notation, and how the cube was held for the replay
-  const cal = C3.qCal && qConj(C3.qCal), T = smTimes(x.sm), gy = raw && cal ? raw.map(([at, q]) => [at - x.t0, qMul(cal, q)]).filter(e => e[0] > -700) : null;
-  const w = GRIP.write(x.sm.m.split(" "), T, gy, smN(x.e) || 3);
-  x.sm.v = w.v.join(" "); x.sm.vc = w.vc.map(c => Math.min(35, c).toString(36)).join(""); x.sm.in = w.lead;
-  const g = packGyro(gy); if (g) x.sm.g = g; else delete x.sm.g;
+  const cal = C3.qCal && qConj(C3.qCal);
+  smNotate(x, raw && cal ? raw.map(([at, q]) => [at - x.t0, qMul(cal, q)]).filter(e => e[0] > -700) : null);
   const old = S.solves.smart.filter(q => q.sm && q.sm.g); old.slice(0, Math.max(0, old.length - 200)).forEach(q => { delete q.sm.g; });   // enough for the latest 200
+}
+const SMW = 2;                      // version of the notation: solves written by an older one are worked out again
+function smNotate(x, gy) {
+  const sm = x.sm, n = smN(x.e) || 3; let downs = [0, 1, 2, 3, 4, 5], hold = -1; const T = smTimes(sm);
+  if (n === 3) { const rx = smMethod(x) === "Roux" ? RX(x) : null; if (rx) { downs = [rx.down]; hold = T[rx[1]]; } else if (sm.cf >= 0) { downs = [sm.cf]; if (sm.ph && sm.ph[1] != null) hold = T[sm.ph[1]]; } }
+  const w = GRIP.fit(sm.m.split(" "), T, gy, n, downs, hold);
+  sm.v = w.v.join(" "); sm.vc = w.vc.map(c => Math.min(35, c).toString(36)).join(""); sm.in = w.lead; sm.w = SMW; if (w.rt.length) sm.rt = w.rt.map(v => Math.max(0, Math.round(v / 10)).toString(36)).join(","); else delete sm.rt;
+  const g = packGyro(w.gy); if (g) sm.g = g; else delete sm.g;
+}
+function smRenew() {                 // a few at a time, so opening the page stays quick
+  const l = S.solves.smart.filter(x => x.sm && x.sm.g && x.sm.w !== SMW).slice(-200); let i = l.length;
+  const go = () => { const end = performance.now() + 40; while (i > 0 && performance.now() < end) { const x = l[--i]; try { smNotate(x, unpackGyro(x.sm.g)); } catch (e) { x.sm.w = SMW; } } if (i > 0) setTimeout(go, 30); else if (l.length) { persist("smart"); renderAll(); } };
+  if (l.length) setTimeout(go, 600);
 }
 /* Roux steps of a recorded solve, found by replaying it. Slice moves shift the blocks against the centers, so a block
    counts as built at any of the 4 turns k about its axis: LAY[s][d][k] says where its stickers are then. */
@@ -16197,7 +16264,7 @@ const RX = (() => {
       }
       if (sb != null && cm == null) for (const c of T.corner) if (c.s % 3 === B.s % 3 && c.d === B.d && c.l.some(l => fits(f, l))) { cm = i; break; }
     }
-    const r = f === SOLVED_F && sb != null && cm != null ? [fb, sb, cm, mv.length - 1] : null;
+    const r = f === SOLVED_F && sb != null && cm != null ? [fb, sb, cm, mv.length - 1] : null; if (r) r.down = B.d;
     cache.set(x, r); return r;
   };
 })();
@@ -16222,7 +16289,7 @@ function smSummary(x) {             // what a recorded solve shows: face turns, 
   const turns = seg => seg.filter(m => !isRot(m)).length;
   const tt = vt ? vt.map(() => null) : null; if (vt) vi.forEach((j, i) => { tt[j] = tt[j] ? [tt[j][0], T[i]] : [T[i], T[i]]; });
   const cut = (a, b) => htmV(vt.slice(a, b), tt.slice(a, b)), lead = vt && sm.in || 0;       // the first `lead` tokens are inspection rotations
-  let lt = 0; const toks = (vt || mv).map((m, j) => { const k = vt ? tt[j] : [T[j], T[j]]; if (k) lt = k[1]; return { m, t: vt && j < lead ? 0 : lt }; });
+  let lt = 0; const toks = (vt || mv).map((m, j) => { const k = vt ? tt[j] : [T[j], T[j]]; if (k) lt = k[1]; return { m, t: vt && j < lead ? 0 : lt, a: k ? k[0] : null, lead: j < lead }; });
   if (ph[0] != null) {
     let prevI = -1, prevT = 0;
     for (let i = 0; i < 4; i++) {
@@ -16395,39 +16462,73 @@ $("smLogCopy").onclick = async () => { try { await navigator.clipboard.writeText
 
 /* ---------- replay of a smart cube solve, at its real pace: the cube is held the way it was held ---------- */
 const RP = { x: null, i: 0, t: 0, end: 0, on: false, raf: 0, last: 0, speed: 1, drag: false };
+const RPX = 150;                     // pixels per second of the moves strip
 const PAUSE = 500;                   // ms without a turn that count as a pause
-function rpDraw(g, W, H, state, n, M, m, frac) {   // the cube from outside; turn m is `frac` done (state is the one before it)
-  const cam = 7, sc = Math.min(W, H) * 0.272 * (cam - 1), T = [[-1, 1, -1], [1, 0, 0], [0, 0, 1], [1, 1, 1], [0, 0, -1], [0, -1, 0], [-1, 1, 1], [1, 0, 0], [0, -1, 0], [-1, -1, 1], [1, 0, 0], [0, 0, -1], [-1, 1, -1], [0, 0, 1], [0, -1, 0], [1, 1, -1], [-1, 0, 0], [0, -1, 0]];
+/* The replay follows the notation, not the raw gyroscope: hands shake, the written solve does not. The cube is kept as the
+   solver sees it, so x y z turn every layer, r two of them, M the middle one, and what is drawn is what is written. */
+const RP_T = [[-1, 1, -1], [1, 0, 0], [0, 0, 1], [1, 1, 1], [0, 0, -1], [0, -1, 0], [-1, 1, 1], [1, 0, 0], [0, -1, 0], [-1, -1, 1], [1, 0, 0], [0, 0, -1], [-1, 1, -1], [0, 0, 1], [0, -1, 0], [1, 1, -1], [-1, 0, 0], [0, -1, 0]];
+const rpCell = (n, f, r, k) => RP_T[f * 3].map((c, i) => c + RP_T[f * 3 + 1][i] * (k + 0.5) * 2 / n + RP_T[f * 3 + 2][i] * (r + 0.5) * 2 / n);
+const rpLayer = (n, p, ax) => { const d = p[0] * FNORM[ax][0] + p[1] * FNORM[ax][1] + p[2] * FNORM[ax][2]; return Math.max(0, Math.min(n - 1, Math.floor((d + 1) / 2 * n + 1e-6))); };
+function rpTok(m, n) {               // a token → its axis (U R F), the layers it turns (n-1 is the U R F side) and quarters clockwise seen from there
+  const c = m[0], q = mvAmt(m), all = [...Array(n).keys()], rot = "yxz".indexOf(c), sl = "EMS".indexOf(c);
+  if (rot >= 0) return { ax: rot, ls: all, q };
+  if (sl >= 0) return { ax: sl, ls: all.slice(1, -1), q: sl === 2 ? q : 4 - q };
+  const f = "URFDLB".indexOf(c.toUpperCase()), w = c === c.toUpperCase() ? 1 : 2;
+  return f < 3 ? { ax: f, ls: all.slice(n - w), q } : { ax: f - 3, ls: all.slice(0, w), q: 4 - q };
+}
+function rpTurn(s, n, m) {           // the stickers after a token, as the solver sees them
+  const { ax, ls, q } = rpTok(m, n), R = m3rot(FNORM[ax], -Math.PI / 2 * q), out = s.split("");
+  for (let f = 0; f < 6; f++) for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+    const p = rpCell(n, f, r, k); if (!ls.includes(rpLayer(n, p, ax))) continue;
+    const to = m3vec(R, p), nn = m3vec(R, FNORM[f]).map(Math.round), g = FNORM.findIndex(v => v.every((c, i) => c === nn[i])), d = to.map((c, i) => c - RP_T[g * 3][i]);
+    const at = j => Math.floor((d[0] * RP_T[g * 3 + j][0] + d[1] * RP_T[g * 3 + j][1] + d[2] * RP_T[g * 3 + j][2]) / 2 * n + 1e-6); out[g * n * n + at(2) * n + at(1)] = s[f * n * n + r * n + k];
+  }
+  return out.join("");
+}
+function rpDraw(g, W, H, state, n, M, ax, ang) {   // ang: the angle of each layer across the axis
+  const cam = 7, sc = Math.min(W, H) * 0.272 * (cam - 1), A = FNORM[ax], dir = m3vec(M, A), eye = dir[2] * cam, slabs = [];
+  for (let i = 0; i < n; i++) { const l = slabs[slabs.length - 1]; if (l && Math.abs(l.a - ang[i]) < 1e-4) l.hi = -1 + (i + 1) * 2 / n; else slabs.push({ lo: -1 + i * 2 / n, hi: -1 + (i + 1) * 2 / n, a: ang[i] }); }
   g.clearRect(0, 0, W, H); g.lineJoin = "round";
-  const f0 = m ? mvFace(m) : 0, ax = FNORM[f0], cutAt = 1 - 2 / n, amt = m ? mvAmt(m) : 0;
-  const half = (inner, R) => {       // one of the two boxes the turning layer cuts the cube into
-    const P = v => { const q = m3vec(R, v), z = sc / (cam - q[2]); return [W / 2 + q[0] * z, H / 2 - q[1] * z]; };
-    const lim = v => { if (!m) return v; const d = v[0] * ax[0] + v[1] * ax[1] + v[2] * ax[2], w = inner ? Math.min(d, cutAt) : Math.max(d, cutAt); return v.map((c, i) => c + ax[i] * (w - d)); };
+  const far = s => eye >= s.hi ? eye - s.hi : eye <= s.lo ? s.lo - eye : -1; slabs.sort((a, b) => far(b) - far(a));
+  slabs.forEach(sl => {
+    const R = sl.a ? m3mul(M, m3rot(A, sl.a)) : M, P = v => { const q = m3vec(R, v), z = sc / (cam - q[2]); return [W / 2 + q[0] * z, H / 2 - q[1] * z]; };
+    const dot = v => v[0] * A[0] + v[1] * A[1] + v[2] * A[2], lim = v => { const d = dot(v), w = Math.max(sl.lo, Math.min(sl.hi, d)); return v.map((c, i) => c + A[i] * (w - d)); };
     const quad = ps => { g.beginPath(); ps.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); };
     for (let f = 0; f < 6; f++) {
-      const o = T[f * 3], u = T[f * 3 + 1], v = T[f * 3 + 2], at = (a, b) => o.map((x, i) => x + u[i] * a + v[i] * b), box = [at(0, 0), at(2, 0), at(2, 2), at(0, 2)].map(lim);
+      const o = RP_T[f * 3], u = RP_T[f * 3 + 1], v = RP_T[f * 3 + 2], at = (a, b) => o.map((x, i) => x + u[i] * a + v[i] * b), box = [at(0, 0), at(2, 0), at(2, 2), at(0, 2)].map(lim);
       const c = m3vec(R, box[0].map((_, i) => (box[0][i] + box[2][i]) / 2)), nn = m3vec(R, FNORM[f]);
       if (nn[0] * -c[0] + nn[1] * -c[1] + nn[2] * (cam - c[2]) <= 0) continue;
       quad(box); g.fillStyle = g.strokeStyle = "#0c0e11"; g.lineWidth = Math.max(1, W / 160); g.fill(); g.stroke();
       const s = 2 / n, e = s * 0.055;
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
-        const mid = at((k + 0.5) * s, (r + 0.5) * s), dot = mid[0] * ax[0] + mid[1] * ax[1] + mid[2] * ax[2];
-        if (m && (dot > cutAt) === inner) continue;
-        if (m && Math.abs(FNORM[f][0] * ax[0] + FNORM[f][1] * ax[1] + FNORM[f][2] * ax[2]) === 1 && inner === (f === f0)) continue;
+        const d = dot(at((k + 0.5) * s, (r + 0.5) * s)); if (d < sl.lo - 1e-6 && !(sl.lo === -1) || d > sl.hi + 1e-6) continue;
         quad([at(k * s + e, r * s + e), at((k + 1) * s - e, r * s + e), at((k + 1) * s - e, (r + 1) * s - e), at(k * s + e, (r + 1) * s - e)]);
         g.fillStyle = FACE_COL[state[f * n * n + r * n + k]]; g.fill();
       }
     }
-  };
-  if (!m) { half(true, M); return; }
-  const R = m3mul(M, m3rot(ax, (amt === 1 ? -1 : amt === 3 ? 1 : -2) * Math.PI / 2 * frac)), w = m3vec(M, ax), front = w[2] * cam > cutAt;
-  if (front) { half(true, M); half(false, R); } else { half(false, R); half(true, M); }
+  });
+}
+function rpEvents(x, toks, n, f) {   // when each token moves; turns of one axis done together share an event
+  const rt = x.sm.rt ? x.sm.rt.split(",").map(v => parseInt(v, 36) * 10) : [], ev = []; let end = 0, r = 0, st = f;
+  toks.forEach(k => { if (k.lead) st = rpTurn(st, n, k.m); });
+  const l = toks.filter(k => !k.lead);
+  l.forEach((k, i) => {
+    const p = rpTok(k.m, n), g = ev[ev.length - 1]; let t0, t1;
+    if (isRot(k.m)) {                // between the turns around it, where the gyroscope saw it
+      const j = l.findIndex((q, w) => w > i && !isRot(q.m)), next = j < 0 ? x.t : l[j].a, room = Math.max(0, next - end), d = Math.min(p.q === 2 ? 420 : 300, room * 0.65 / (j < 0 ? 1 : j - i)), at = rt[r] != null ? rt[r] : k.t; r++;
+      t0 = Math.max(end, Math.min(next - d, at - d / 2)); t1 = t0 + d; k.t = Math.round(t0 + d / 2);
+    } else {
+      t1 = k.t; const same = g && !g.rot && g.ax === p.ax && k.a - g.t1 <= 200, from = same ? g.from : end; t0 = Math.max(from, k.a - Math.min(140, Math.max(40, k.a - from)));
+      if (same) { g.m.push({ ...p, t0, t1 }); g.t1 = Math.max(g.t1, t1); g.toks.push(k.m); end = g.t1; return; }
+    }
+    ev.push({ ax: p.ax, rot: isRot(k.m), from: end, t0, t1, m: [{ ...p, t0, t1 }], toks: [k.m] }); end = Math.max(end, t1);
+  });
+  ev.forEach(e => { e.s = st; e.toks.forEach(m => { st = rpTurn(st, n, m); }); }); RP.last_f = st; return ev;
 }
 function rpOpen(x) {
   const n = smN(x.e) || 3, mv = x.sm.m.split(" "), T = smTimes(x.sm); let f = n === 2 ? cubeState(2, x.s) : min2phase.fromScramble(x.s);
-  RP.x = x; RP.n = n; RP.mv = mv; RP.T = T; RP.F = [f]; mv.forEach(m => { f = turnF(f, m); RP.F.push(f); });
-  RP.g = unpackGyro(x.sm.g); RP.end = x.t; RP.t = 0;
-  const s = smSummary(x), pct = v => x.t ? v / x.t * 100 : 0, gaps = [];
+  RP.x = x; RP.n = n; RP.mv = mv; RP.T = T; RP.end = x.t; RP.t = 0;
+  const s = smSummary(x); RP.ev = rpEvents(x, s.toks, n, f); const pct = v => x.t ? v / x.t * 100 : 0, gaps = [];
   for (let i = 1; i < T.length; i++) if (T[i] - T[i - 1] >= PAUSE) gaps.push([T[i - 1], T[i]]);
   const sum = gaps.reduce((a, [p, q]) => a + q - p, 0); RP.gaps = gaps;
   $("rpTitle").textContent = `${EV_NAME[x.e]} · ${fmtSolve(x)}`;
@@ -16435,7 +16536,10 @@ function rpOpen(x) {
   let at = 0;
   $("rpBar").innerHTML = s.rows.map((r, i) => { const h = `<span class="rp-ph${i % 2 ? " odd" : ""}" style="left:${pct(at)}%;width:${pct(r.t)}%"><b>${esc(r.name)}</b></span>`; at += r.t; return h; }).join("") +
     gaps.map(([p, q]) => `<span class="rp-gap" style="left:${pct(p)}%;width:${pct(q - p)}%">${pct(q - p) > 7 ? `<em>${fmt(q - p, 1)}</em>` : ""}</span>`).join("") +
-    T.map(v => `<i style="left:${pct(v)}%"></i>`).join("") + `<span class="rp-pos" id="rpPos"></span>`;
+    `<span class="rp-pos" id="rpPos"></span>`;
+  // the strip under the cube: every move at the moment it was done, sliding under a fixed mark
+  $("rpStrip").innerHTML = `<div class="rp-in" id="rpIn" style="width:${x.t / 1000 * RPX}px">` + gaps.map(([p, q]) => `<span class="rp-sg" style="left:${p / 1000 * RPX}px;width:${(q - p) / 1000 * RPX}px"><em>${fmt(q - p, 1)} s</em></span>`).join("") +
+    s.toks.filter((k, i) => !(isRot(k.m) && k.lead)).map(k => `<b class="${isRot(k.m) ? "rot" : ""}" style="left:${k.t / 1000 * RPX}px">${esc(k.m)}</b>`).join("") + `</div>`;
   $("rpMoves").innerHTML = s.toks.map(k => `<span class="${isRot(k.m) ? "rot" : ""}" data-t="${k.t}">${esc(k.m)}</span>`).join(" ");
   RP.tk = [...$("rpMoves").children]; $("rpMoves").scrollTop = 0;
   if (infoDlg.open) infoDlg.close();
@@ -16454,12 +16558,10 @@ function rpPlay(on) {
 function rpShow() {
   const cv = $("rpCv"), w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, (window.devicePixelRatio || 1) * 1.2), W = Math.round(w * dpr), H = Math.round(h * dpr); if (!w) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const { T, t: now } = RP; let i = 0; while (i < T.length && T[i] <= now) i++;      // i turns are done; a turn is reported when it ends
-  let m = null, fr = 0; if (i < T.length) { const d = Math.min(130, Math.max(40, T[i] - (i ? T[i - 1] : T[i] - 130))); if (now > T[i] - d) { m = RP.mv[i]; fr = (now - T[i] + d) / d; } }
-  let M = C3_HOME;
-  if (RP.g) { const g = RP.g; let k = 0; while (k < g.length - 2 && g[k + 1][0] <= now) k++; const [a, p] = g[k], [b, q] = g[k + 1]; M = m3mul(C3_HOME, qToM(qNlerp(p, q, Math.max(0, Math.min(1, (now - a) / Math.max(1, b - a)))))); }
-  rpDraw(cv.getContext("2d"), W, H, RP.F[i], RP.n, M, m, fr);
-  $("rpTime").textContent = fmt(now, 2); $("rpPos").style.left = (RP.end ? now / RP.end * 100 : 0) + "%";
+  const now = RP.t, n = RP.n, e = RP.ev.find(e => now < e.t1), ang = Array(n).fill(0);
+  if (e) e.m.forEach(m => { const u = Math.max(0, Math.min(1, (now - m.t0) / Math.max(1, m.t1 - m.t0))), s = u * u * (3 - 2 * u), a = (m.q === 3 ? 1 : -m.q) * Math.PI / 2 * s; m.ls.forEach(i => { ang[i] += a; }); });
+  rpDraw(cv.getContext("2d"), W, H, e ? e.s : RP.last_f, n, C3_HOME, e ? e.ax : 0, ang);
+  $("rpTime").textContent = fmt(now, 2); $("rpPos").style.left = (RP.end ? now / RP.end * 100 : 0) + "%"; $("rpIn").style.transform = `translateX(${(-now / 1000 * RPX).toFixed(1)}px)`;
   const gap = RP.gaps.find(([p, q]) => now > p + 120 && now < q); $("rpGap").textContent = gap ? fmt(now - gap[0], 1) + " s" : "";
   let cur = null; RP.tk.forEach(e => { const on = +e.dataset.t <= now; e.classList.toggle("done", on); if (on) cur = e; });
   if (cur !== RP.cur) { RP.tk.forEach(e => e.classList.toggle("cur", e === cur)); RP.cur = cur; if (cur) { const b = $("rpMoves"); b.scrollTop = cur.offsetTop - b.offsetTop - b.clientHeight / 2 + 12; } }
@@ -16470,6 +16572,12 @@ const rpSeek = e => { const r = $("rpBar").getBoundingClientRect(); RP.t = Math.
 $("rpBar").addEventListener("pointerdown", e => { RP.drag = true; try { $("rpBar").setPointerCapture(e.pointerId); } catch (er) {} rpPlay(false); rpSeek(e); });
 $("rpBar").addEventListener("pointermove", e => { if (RP.drag) rpSeek(e); });
 ["pointerup", "pointercancel"].forEach(k => $("rpBar").addEventListener(k, () => { RP.drag = false; }));
+let rpS = null;
+$("rpStrip").addEventListener("pointerdown", e => { rpS = { x: e.clientX, t: RP.t }; try { $("rpStrip").setPointerCapture(e.pointerId); } catch (er) {} rpPlay(false); });
+$("rpStrip").addEventListener("pointermove", e => { if (!rpS) return; RP.t = Math.max(0, Math.min(RP.end, rpS.t - (e.clientX - rpS.x) / (ZOOM[S.settings.size] || 1) / RPX * 1000)); rpShow(); });
+["pointerup", "pointercancel"].forEach(k => $("rpStrip").addEventListener(k, () => { rpS = null; }));
+new ResizeObserver(() => { if ($("rpDlg").open && !RP.on) rpShow(); }).observe($("rpCv"));
+$("rpCopy").onclick = async () => { const x = RP.x, d = JSON.stringify({ t: x.t, s: x.s, e: x.e, sm: x.sm }); try { await navigator.clipboard.writeText(d); toast(t("copied")); } catch (e) { toast(t("copyFail") || "–"); } };
 $("rpDlg").addEventListener("click", e => { if (e.target === $("rpDlg")) $("rpDlg").close(); });
 $("rpDlg").addEventListener("close", () => { RP.on = false; cancelAnimationFrame(RP.raf); });
 $("rpDlg").addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); rpPlay(!RP.on); } });
@@ -17894,6 +18002,7 @@ new MutationObserver(() => renderAll()).observe(document.documentElement, { attr
 /* boot */
 loadLocal(); relabel();
 setTimeout(ensureCurrent, 30);
+smRenew();
 setTimeout(() => loadCubing().catch(() => {}), 1500);
 setSync("local"); connectDb();
 setInterval(() => {
